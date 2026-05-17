@@ -4,6 +4,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // ── Command Generator ──────────────────────────────────────────────────
   loadTemplates:    ()        => ipcRenderer.invoke('load-templates'),
   saveTemplates:    (t)       => ipcRenderer.invoke('save-templates', t),
+  loadPlaybooks:    ()        => ipcRenderer.invoke('load-playbooks'),
+  savePlaybooks:    (p)       => ipcRenderer.invoke('save-playbooks', p),
   copyToClipboard:  (text)    => ipcRenderer.invoke('copy-to-clipboard', text),
 
   // ── Connections & Settings ─────────────────────────────────────────────

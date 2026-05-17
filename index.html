@@ -39,7 +39,7 @@ html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var
 
 /* Nav tabs */
 .nav-tabs{display:flex;gap:2px;padding:10px 12px 0;border-bottom:1px solid var(--border);padding-bottom:0}
-.nav-tab{flex:1;padding:7px 4px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;text-align:center;transition:color .15s,border-color .15s;white-space:nowrap}
+.nav-tab{flex:1;min-width:0;padding:6px 2px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text2);font-size:11px;font-weight:600;cursor:pointer;text-align:center;transition:color .15s,border-color .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav-tab:hover{color:var(--text)}
 .nav-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
 
@@ -363,6 +363,92 @@ html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var
 #cmd-term-send-btn:hover{background:var(--accent-h)}
 #cmd-term-send-btn:disabled{opacity:.4;cursor:not-allowed}
 #cmd-term-stop-btn:hover{background:rgba(239,68,68,.22)}
+
+/* ══════════════════════════════════════════════
+   PLAYBOOK
+══════════════════════════════════════════════ */
+#sidebar-playbook{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.pb-list-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px}
+#pb-list{flex:1;overflow-y:auto;padding:4px 8px 8px}
+#pb-list::-webkit-scrollbar{width:5px}
+#pb-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.pb-item{padding:9px 11px;border-radius:var(--r);cursor:pointer;margin-bottom:2px;border:1px solid transparent;transition:background .15s}
+.pb-item:hover{background:var(--bg3)}
+.pb-item.active{background:var(--accent-d);border-color:rgba(59,130,246,.3)}
+.pb-item-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-item.active .pb-item-name{color:var(--accent)}
+.pb-item-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.pb-empty{padding:18px 12px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
+
+/* Playbook screens */
+#screen-playbook-welcome{display:none;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;color:var(--muted)}
+#screen-playbook-detail{display:none}
+#screen-playbook-edit{display:none}
+
+/* Params box */
+.pb-params-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:15px 19px;margin-bottom:18px}
+.pb-params-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:13px;display:flex;align-items:center;gap:6px}
+
+/* SSH bar inside playbook */
+.pb-ssh-bar{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:11px 16px;margin-bottom:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Step cards */
+.step-list{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.step-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;transition:border-color .15s}
+.step-card:hover{border-color:var(--muted)}
+.step-card-hdr{display:flex;align-items:center;gap:9px;padding:10px 13px;background:var(--bg3);border-bottom:1px solid var(--border)}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--accent-d);color:var(--accent);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-tpl-name{font-size:13px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step-tpl-cat{font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;flex-shrink:0}
+.step-behavior-btn{display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:var(--rs);font-size:11px;font-weight:700;border:none;cursor:pointer;transition:background .15s;white-space:nowrap;flex-shrink:0}
+.step-behavior-btn.continue{background:var(--green-d);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+.step-behavior-btn.pause{background:rgba(245,158,11,.12);color:var(--yellow);border:1px solid rgba(245,158,11,.3)}
+.step-remove-btn{width:24px;height:24px;border-radius:var(--rs);background:none;border:none;cursor:pointer;color:var(--muted);font-size:12px;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s;flex-shrink:0}
+.step-remove-btn:hover{background:var(--red-d);color:var(--red)}
+.step-card-body{padding:10px 13px;font-family:Consolas,monospace;font-size:11.5px;color:var(--muted);line-height:1.5;word-break:break-all}
+
+/* Playbook action bar */
+.pb-action-bar{display:flex;align-items:center;gap:10px;padding:4px 0 16px;flex-wrap:wrap}
+#btn-pb-generate{padding:9px 20px;background:var(--accent);color:#fff;border:none;border-radius:var(--r);font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;transition:background .15s}
+#btn-pb-generate:hover:not(:disabled){background:var(--accent-h)}
+#btn-pb-execute{padding:9px 20px;background:var(--green);color:#fff;border:none;border-radius:var(--r);font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;transition:background .15s}
+#btn-pb-execute:hover:not(:disabled){background:#059669}
+#btn-pb-execute:disabled,#btn-pb-generate:disabled{opacity:.45;cursor:not-allowed}
+#btn-pb-stop{padding:9px 16px;background:var(--red-d);color:var(--red);border:1px solid rgba(239,68,68,.3);border-radius:var(--r);font-size:13px;font-weight:700;cursor:pointer;display:none;align-items:center;gap:7px}
+#btn-pb-stop:hover{background:rgba(239,68,68,.22)}
+
+/* Generated output */
+.pb-gen-step{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.pb-gen-step-hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--bg3);border-bottom:1px solid var(--border)}
+.pb-gen-step-title{font-size:12px;font-weight:700;color:var(--text2)}
+.pb-gen-cmd{padding:12px 14px;font-family:Consolas,monospace;font-size:12.5px;line-height:1.6;word-break:break-all;user-select:text;color:var(--text)}
+
+/* Playbook log */
+#pb-log-panel{display:none;margin-bottom:18px}
+#pb-log-output{padding:14px 16px;font-family:Consolas,'Cascadia Code','Courier New',monospace;font-size:12.5px;line-height:1.65;color:#d4d4d4;min-height:180px;max-height:400px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;user-select:text}
+#pb-log-output::-webkit-scrollbar{width:6px}
+#pb-log-output::-webkit-scrollbar-thumb{background:#334155;border-radius:3px}
+
+/* Continue bar */
+#pb-continue-bar{display:none;margin-bottom:14px}
+
+/* Step picker overlay */
+#step-picker-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:1000}
+#step-picker-overlay.show{display:flex}
+#step-picker{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);width:500px;max-height:72vh;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.step-picker-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);flex-shrink:0}
+.step-picker-hdr-title{font-size:14px;font-weight:700}
+#step-picker-search{margin:10px 12px 4px;padding:8px 11px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:13px;outline:none;flex-shrink:0}
+#step-picker-search:focus{border-color:var(--focus)}
+#step-picker-list{overflow-y:auto;padding:4px 8px 12px;flex:1}
+#step-picker-list::-webkit-scrollbar{width:5px}
+#step-picker-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.sp-cat-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;padding:8px 8px 4px;display:block}
+.sp-tpl-item{padding:9px 11px;border-radius:var(--rs);cursor:pointer;margin-bottom:2px;border:1px solid transparent;transition:background .15s}
+.sp-tpl-item:hover{background:var(--accent-d);border-color:rgba(59,130,246,.3)}
+.sp-tpl-name{font-size:13px;font-weight:500}
+.sp-tpl-desc{font-size:11px;color:var(--muted);margin-top:2px}
+
 /* Input bar — running state */
 #cmd-term-input-bar.running{background:#0f1a0f}
 #cmd-term-input-bar.running #cmd-term-prompt-label{color:#fbbf24}
@@ -389,6 +475,7 @@ html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var
     <button class="nav-tab active" data-nav="cmdgen"       onclick="setNav('cmdgen')">⌨️ CMD Gen</button>
     <button class="nav-tab"        data-nav="nkp"          onclick="setNav('nkp')">🚀 NKP</button>
     <button class="nav-tab"        data-nav="connections"  onclick="setNav('connections')">🔌 Connect</button>
+    <button class="nav-tab"        data-nav="playbook"     onclick="setNav('playbook')">📋 Playbook</button>
   </div>
 
   <!-- CMD Gen sidebar -->
@@ -419,6 +506,16 @@ html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var
     <div class="sec-label">Connections</div>
     <div id="sidebar-conn-list"></div>
   </div>
+
+  <!-- Playbook sidebar -->
+  <div id="sidebar-playbook" style="display:none">
+    <div class="pb-list-header">
+      <span class="sec-label" style="padding:0">Playbooks</span>
+      <button class="btn-new-tpl" onclick="newPlaybook()">+ New</button>
+    </div>
+    <div id="pb-list"></div>
+  </div>
+
 
 </aside>
 
@@ -642,6 +739,14 @@ html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var
             </div>
           </div>
           <div id="log-output"></div>
+          <!-- stdin row — shown when a remote process needs input (e.g. SCP host key prompt) -->
+          <div id="nkp-stdin-bar" style="display:none;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid var(--border);background:#111827">
+            <span style="font-size:11px;color:var(--yellow);white-space:nowrap">⌨ Input required:</span>
+            <input id="nkp-stdin-input" type="text" placeholder="Type response and press Enter (e.g. yes)" autocomplete="off" spellcheck="false"
+              style="flex:1;background:#0b0f1a;border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:Consolas,'Courier New',monospace;font-size:12.5px;padding:5px 10px;outline:none"
+              onkeydown="onNkpStdinKey(event)"/>
+            <button class="btn btn-primary" style="font-size:12px;padding:5px 12px" onclick="sendNkpStdin()">Send</button>
+          </div>
         </div>
       </div>
     </div><!-- end screen-nkp -->
@@ -767,6 +872,39 @@ html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var
       </div>
     </div><!-- end screen-connections -->
 
+    <!-- ─── PLAYBOOK: Welcome ─── -->
+    <div id="screen-playbook-welcome" style="display:flex">
+      <div class="welcome-icon">📋</div>
+      <div class="welcome-title">Playbooks</div>
+      <div class="welcome-desc">Group commands into sequential workflows. Run them one by one or execute automatically via SSH.</div>
+      <div class="welcome-hint">
+        <div class="hint-row"><span class="hint-badge">1</span>Click <strong>+ New</strong> to create a Playbook</div>
+        <div class="hint-row"><span class="hint-badge">2</span>Add steps from your template library</div>
+        <div class="hint-row"><span class="hint-badge">3</span>Fill parameters once — all steps share them</div>
+        <div class="hint-row"><span class="hint-badge">4</span><strong>Generate</strong> all commands or <strong>Execute</strong> via SSH</div>
+      </div>
+    </div>
+
+    <!-- ─── PLAYBOOK: Detail ─── -->
+    <div id="screen-playbook-detail">
+      <div id="pb-detail-area"></div>
+    </div>
+
+    <!-- ─── PLAYBOOK: Edit ─── -->
+    <div id="screen-playbook-edit">
+      <div class="form-group">
+        <label class="form-label">Playbook Name</label>
+        <input type="text" class="form-input" id="pb-edit-name" placeholder="e.g. Create VM Complete"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+        <input type="text" class="form-input" id="pb-edit-desc" placeholder="What does this playbook do?"/>
+      </div>
+      <div style="color:var(--muted);font-size:13px;padding:13px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);margin-top:8px;line-height:1.6">
+        💡 After saving, add steps from your template library inside the playbook detail view.
+      </div>
+    </div>
+
   </div><!-- end content-area -->
 
   <!-- ── CMD Gen Interactive Terminal ─────────────────────────── -->
@@ -803,6 +941,19 @@ html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var
   </div>
 
 </main>
+</div>
+
+<!-- ── Step Picker Overlay ───────────────────────────────────── -->
+<div id="step-picker-overlay">
+  <div id="step-picker">
+    <div class="step-picker-hdr">
+      <div class="step-picker-hdr-title">Add Step — Select Template</div>
+      <button class="icon-btn" onclick="closeStepPicker()" style="font-size:16px">✕</button>
+    </div>
+    <input type="text" id="step-picker-search" placeholder="🔍  Search templates…"
+      oninput="renderStepPickerList(this.value.toLowerCase())" autocomplete="off"/>
+    <div id="step-picker-list"></div>
+  </div>
 </div>
 
 <div id="toast"></div>
@@ -850,16 +1001,25 @@ const S = {
     history: [], histIdx: -1,   // command history
     isRunning: false,
   },
+  // Playbooks
+  playbooks: [],
+  pb: {
+    selectedId: null, editingId: undefined,
+    paramValues: {},
+    connId: null, sessionId: null,
+    isRunning: false, stopRequested: false, resolveContinue: null,
+  },
 };
 
 // ════════════════════════════════════════════════════════════
 //  BOOT
 // ════════════════════════════════════════════════════════════
 window.addEventListener('DOMContentLoaded', async () => {
-  [S.templates, S.connections, S.settings] = await Promise.all([
+  [S.templates, S.connections, S.settings, S.playbooks] = await Promise.all([
     window.electronAPI.loadTemplates(),
     window.electronAPI.loadConnections(),
     window.electronAPI.loadSettings(),
+    window.electronAPI.loadPlaybooks(),
   ]);
   document.getElementById('scripts-path-input').value = S.settings.scriptsPath || '';
   window.electronAPI.onSshOutput(onSshOutput);
@@ -873,9 +1033,10 @@ window.addEventListener('DOMContentLoaded', async () => {
 function setNav(nav) {
   S.nav = nav;
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.nav === nav));
-  document.getElementById('sidebar-cmdgen').style.display     = nav==='cmdgen'      ? 'flex' : 'none';
+  document.getElementById('sidebar-cmdgen').style.display     = nav==='cmdgen'      ? 'flex'  : 'none';
   document.getElementById('sidebar-nkp').style.display        = nav==='nkp'         ? 'block' : 'none';
   document.getElementById('sidebar-connections').style.display= nav==='connections' ? 'block' : 'none';
+  document.getElementById('sidebar-playbook').style.display   = nav==='playbook'    ? 'flex'  : 'none';
   // SSH bar + terminal only in cmdgen
   const sshBar = document.getElementById('cmd-ssh-bar');
   const termPanel = document.getElementById('cmd-terminal-panel');
@@ -895,16 +1056,26 @@ function setNav(nav) {
     renderConnList();
     document.getElementById('topbar-title').textContent = 'SSH Connections';
     document.getElementById('topbar-actions').innerHTML = '<button class="btn btn-primary" onclick="newConnection()">+ Add Connection</button>';
+  } else if (nav === 'playbook') {
+    renderPlaybookList();
+    if(S.pb.selectedId){
+      const pb = S.playbooks.find(x=>x.id===S.pb.selectedId);
+      if(pb){ showPlaybookDetail(pb); }
+      else { S.pb.selectedId=null; showPlaybookWelcome(); }
+    } else {
+      showPlaybookWelcome();
+    }
   }
 }
 
 function showScreen(name) {
-  ['welcome','generate','edit','nkp','connections'].forEach(n => {
+  ['welcome','generate','edit','nkp','connections',
+   'playbook-welcome','playbook-detail','playbook-edit'].forEach(n => {
     const el = document.getElementById('screen-' + n);
     if (el) el.style.display = 'none';
   });
   const el = document.getElementById('screen-' + name);
-  if (el) el.style.display = 'block';
+  if (el) el.style.display = (name==='playbook-welcome') ? 'flex' : 'block';
 }
 
 // ════════════════════════════════════════════════════════════
@@ -919,6 +1090,7 @@ function renderAll() {
   renderNkpParams();
   renderConnList();
   renderCmdSshSelect();
+  renderPlaybookList();
 }
 
 // ════════════════════════════════════════════════════════════
@@ -1320,6 +1492,7 @@ async function startDeployment(){
   // Show log panel
   document.getElementById('log-panel').style.display='block';
   clearLog();
+  setNkpStdinBarVisible(false);
   S.nkp.isExecuting=true;
   S.nkp.stopRequested=false;
   document.getElementById('btn-deploy').disabled=true;
@@ -1438,6 +1611,7 @@ function stopDeployment(){
 
 async function deployDone(success){
   S.nkp.isExecuting=false;
+  setNkpStdinBarVisible(false);
   document.getElementById('btn-deploy').disabled=false;
   document.getElementById('btn-stop-deploy').style.display='none';
   document.getElementById('deploy-status-text').textContent=success?'✓ Done':'✗ Failed';
@@ -1454,10 +1628,12 @@ function onSshOutput({sessionId, data, type}){
     appendRaw(data);
   } else if(sessionId && sessionId === S.cmdSsh.sessionId){
     appendCmdTermOutput(data);
+  } else if(sessionId && sessionId === S.pb.sessionId){
+    appendPbRaw(data);
   } else if(!sessionId){
-    // fallback: route to whichever is active
-    if(S.nkp.sessionId) appendRaw(data);
-    else appendCmdTermOutput(data);
+    if(S.nkp.sessionId)      appendRaw(data);
+    else if(S.pb.sessionId)  appendPbRaw(data);
+    else                     appendCmdTermOutput(data);
   }
 }
 
@@ -1478,11 +1654,56 @@ function appendRaw(raw){
   div.innerHTML=ansiToHtml(raw);
   el.appendChild(div);
   el.scrollTop=el.scrollHeight;
+  // Auto-show stdin bar if output looks like an interactive prompt
+  checkNkpInteractivePrompt(raw);
 }
 
 function clearLog(){
   const el=document.getElementById('log-output');
   if(el) el.innerHTML='';
+}
+
+// ── NKP stdin helpers ─────────────────────────────────────────────────────────
+// Patterns that indicate the remote process is waiting for typed input
+const INTERACTIVE_PATTERNS=[
+  /\(yes\/no(\/(yes|no|\[fingerprint\]))?\)\??/i,   // SCP/SSH host key
+  /password:/i,                                      // sudo or other password
+  /\[y\/n\]/i,                                       // generic y/n
+  /continue\?/i,
+  /are you sure/i,
+];
+
+function checkNkpInteractivePrompt(raw){
+  if(!S.nkp.isExecuting) return;
+  const bar=document.getElementById('nkp-stdin-bar');
+  if(!bar) return;
+  const looksInteractive=INTERACTIVE_PATTERNS.some(re=>re.test(raw));
+  if(looksInteractive){
+    bar.style.display='flex';
+    document.getElementById('nkp-stdin-input')?.focus();
+  }
+}
+
+function setNkpStdinBarVisible(visible){
+  const bar=document.getElementById('nkp-stdin-bar');
+  if(bar) bar.style.display=visible?'flex':'none';
+}
+
+function onNkpStdinKey(e){
+  if(e.key==='Enter'){e.preventDefault();sendNkpStdin();}
+}
+
+async function sendNkpStdin(){
+  const inp=document.getElementById('nkp-stdin-input');
+  if(!inp) return;
+  const val=inp.value;                // send exactly what user typed
+  inp.value='';
+  if(!S.nkp.sessionId){showToast('No active session','error');return;}
+  // Echo to log so user sees what they sent
+  appendLog('> '+val,'cmd');
+  await window.electronAPI.sshSendInput(S.nkp.sessionId, val+'\n');
+  // Hide bar after send — will reappear if another prompt arrives
+  setNkpStdinBarVisible(false);
 }
 
 async function copyLog(){
@@ -1688,6 +1909,517 @@ function showToast(msg,type='success'){
 // ════════════════════════════════════════════════════════════
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function fmtLabel(p){return p.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}
+
+// ════════════════════════════════════════════════════════════
+//  PLAYBOOK
+// ════════════════════════════════════════════════════════════
+function pbId(){return 'pb-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);}
+function stepId(){return 'st-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);}
+
+// ── Sidebar ──────────────────────────────────────────────────────────────────
+function renderPlaybookList(){
+  const list=document.getElementById('pb-list');
+  if(!list) return;
+  list.innerHTML=S.playbooks.length===0
+    ?'<div class="pb-empty">No playbooks yet.<br>Click <strong>+ New</strong> to create one.</div>'
+    :S.playbooks.map(pb=>`<div class="pb-item ${S.pb.selectedId===pb.id?'active':''}" onclick="selectPlaybook('${pb.id}')">
+        <div class="pb-item-name">${esc(pb.name)}</div>
+        <div class="pb-item-meta">${pb.steps.length} step${pb.steps.length!==1?'s':''}</div>
+      </div>`).join('');
+}
+
+function selectPlaybook(id){
+  S.pb.selectedId=id;
+  S.pb.paramValues={};
+  renderPlaybookList();
+  const pb=S.playbooks.find(x=>x.id===id);
+  if(pb) showPlaybookDetail(pb);
+}
+
+// ── Screens ────────────────────────────────────────────────────────────────────
+function showPlaybookWelcome(){
+  showScreen('playbook-welcome');
+  document.getElementById('topbar-title').textContent='Playbook';
+  document.getElementById('topbar-actions').innerHTML='';
+}
+
+function showPlaybookDetail(pb){
+  showScreen('playbook-detail');
+  document.getElementById('topbar-title').textContent=pb.name;
+  document.getElementById('topbar-actions').innerHTML=`
+    <button class="btn btn-ghost" onclick="editPlaybook('${pb.id}')">✏️ Edit</button>
+    <button class="btn btn-danger" onclick="confirmDeletePlaybook('${pb.id}')">🗑️ Delete</button>`;
+  renderPbDetail(pb);
+}
+
+function showPlaybookEditScreen(id){
+  showScreen('playbook-edit');
+  const isNew=id===null;
+  document.getElementById('topbar-title').textContent=isNew?'New Playbook':'Edit Playbook';
+  document.getElementById('topbar-actions').innerHTML=`
+    <button class="btn btn-ghost" onclick="cancelPlaybookEdit()">Cancel</button>
+    <button class="btn btn-primary" onclick="savePlaybookEdit()">💾 Save</button>`;
+  const pb=isNew?null:S.playbooks.find(x=>x.id===id);
+  document.getElementById('pb-edit-name').value=pb?pb.name:'';
+  document.getElementById('pb-edit-desc').value=pb?pb.description||'':'';
+}
+
+// ── Detail render ─────────────────────────────────────────────────────────────
+function renderPbDetail(pb){
+  const area=document.getElementById('pb-detail-area');
+  if(!area) return;
+
+  // SSH bar
+  const connOpts=S.connections.map(c=>`<option value="${c.id}"${S.pb.connId===c.id?' selected':''}>${esc(c.name)}</option>`).join('');
+  const pbConn=!!S.pb.sessionId;
+  const sshBar=`
+    <div class="pb-ssh-bar">
+      <span class="ssh-bar-label">SSH</span>
+      <select id="pb-conn-select" onchange="onPbConnChange()" style="padding:5px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:13px;outline:none;min-width:190px" ${pbConn?'disabled':''}>
+        <option value="">-- Select connection --</option>${connOpts}
+      </select>
+      <button class="btn btn-success" id="btn-pb-connect" onclick="connectPbSsh()"
+        style="font-size:12px;padding:5px 14px;display:${pbConn?'none':'inline-flex'}">⚡ Connect</button>
+      <button class="btn btn-danger" id="btn-pb-disconnect" onclick="disconnectPbSsh()"
+        style="font-size:12px;padding:5px 14px;display:${pbConn?'inline-flex':'none'}">✕ Disconnect</button>
+      <div class="ssh-bar-status">
+        <span class="ssh-bar-dot${pbConn?' connected':''}" id="pb-ssh-dot"></span>
+        <span id="pb-ssh-status">${pbConn?'Connected':'Not connected'}</span>
+      </div>
+    </div>`;
+
+  // All params across steps (flat, deduped)
+  const allParams=getPbAllParams(pb);
+  const paramsHtml=allParams.length
+    ?`<div class="pb-params-box">
+        <div class="pb-params-title">⚡ Parameters
+          <span style="font-weight:400;color:var(--text2);text-transform:none;letter-spacing:0;font-size:11px">— shared across all steps that use them</span>
+        </div>
+        <div class="params-grid">
+          ${allParams.map(p=>`<div class="param-field">
+            <label class="param-label"><span class="param-name-tag">{{${p}}}</span>${fmtLabel(p)}</label>
+            <input type="text" class="param-input${S.pb.paramValues[p]?' filled':''}" data-pb-param="${p}"
+              placeholder="Enter ${fmtLabel(p).toLowerCase()}…" value="${esc(S.pb.paramValues[p]||'')}"
+              oninput="onPbParamInput('${p}',this.value)"/>
+          </div>`).join('')}
+        </div>
+      </div>`
+    :`<div class="pb-params-box"><div style="color:var(--muted);font-size:13px">No parameters detected — add steps with <code style="color:var(--yellow)">{{param}}</code> placeholders.</div></div>`;
+
+  // Steps
+  const stepsHtml=pb.steps.length===0
+    ?'<div style="color:var(--muted);font-size:13px;padding:10px 0 14px">No steps yet. Click <strong>+ Add Step</strong> below.</div>'
+    :`<div class="step-list">${pb.steps.map((step,idx)=>{
+        const tpl=S.templates.find(x=>x.id===step.templateId);
+        const nm=tpl?tpl.name:`[Deleted: ${step.templateId}]`;
+        const cat=tpl?tpl.category:'?';
+        const isCont=step.behavior!=='pause';
+        return `<div class="step-card" id="sc-${step.id}">
+          <div class="step-card-hdr">
+            <div class="step-num">${idx+1}</div>
+            <div class="step-tpl-name">${esc(nm)}</div>
+            ${tpl?`<span class="step-tpl-cat ${catClass(cat)}">${catIcon(cat)} ${cat}</span>`:''}
+            <button class="step-behavior-btn ${isCont?'continue':'pause'}"
+              onclick="toggleStepBehavior('${pb.id}','${step.id}')">
+              ${isCont?'▶ Continue':'⏸ Pause'}
+            </button>
+            <button class="step-remove-btn" title="Remove step"
+              onclick="removeStep('${pb.id}','${step.id}')">✕</button>
+          </div>
+          ${tpl?`<div class="step-card-body">${esc(tpl.template)}</div>`:''}
+        </div>`;
+      }).join('')}</div>`;
+
+  area.innerHTML=sshBar+paramsHtml+
+    `<div class="sec-title" style="margin-bottom:12px">Steps (${pb.steps.length})</div>`+
+    stepsHtml+
+    `<button class="btn btn-ghost" style="margin-bottom:18px;font-size:12px" onclick="openStepPicker('${pb.id}')">+ Add Step</button>
+
+    <div class="pb-action-bar">
+      <button id="btn-pb-generate" onclick="generatePlaybook('${pb.id}')">📋 Generate All</button>
+      <button id="btn-pb-execute" onclick="executePlaybook('${pb.id}')" ${S.pb.sessionId?'':'disabled'}>🚀 Execute via SSH</button>
+      <button id="btn-pb-stop" onclick="stopPlaybook()">⏹ Stop</button>
+      <span id="pb-run-status" style="font-size:12px;color:var(--muted)"></span>
+    </div>
+
+    <div id="pb-continue-bar">
+      <div style="background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:var(--r);padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <span style="font-size:13px;color:var(--yellow)">⏸ Paused — review output, then continue</span>
+        <button class="btn btn-primary" onclick="resumePlaybook()" style="padding:6px 18px">▶ Continue Next Step</button>
+        <button class="btn btn-danger" onclick="stopPlaybook()" style="padding:6px 14px">⏹ Stop</button>
+      </div>
+    </div>
+
+    <div id="pb-gen-output" style="display:none"></div>
+
+    <div id="pb-log-panel">
+      <div class="log-terminal-wrap">
+        <div class="log-terminal-hdr">
+          <div class="log-terminal-title">
+            <div class="log-dots"><div class="log-dot log-dot-red"></div><div class="log-dot log-dot-yellow"></div><div class="log-dot log-dot-green"></div></div>
+            Playbook Execution Log
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost" style="font-size:11px;padding:4px 9px" onclick="clearPbLog()">Clear</button>
+            <button class="btn btn-ghost" style="font-size:11px;padding:4px 9px" onclick="copyPbLog()">Copy Log</button>
+          </div>
+        </div>
+        <div id="pb-log-output"></div>
+      </div>
+    </div>`;
+}
+
+function getPbAllParams(pb){
+  const seen=new Set(), result=[];
+  for(const step of pb.steps){
+    const tpl=S.templates.find(x=>x.id===step.templateId);
+    if(!tpl) continue;
+    for(const p of extractParams(tpl.template)) if(!seen.has(p)){seen.add(p);result.push(p);}
+  }
+  return result;
+}
+
+function onPbParamInput(p,v){
+  S.pb.paramValues[p]=v.trim();
+  document.querySelector(`[data-pb-param="${p}"]`)?.classList.toggle('filled',!!v.trim());
+}
+
+function onPbConnChange(){
+  S.pb.connId=document.getElementById('pb-conn-select')?.value||null;
+}
+
+// ── CRUD ──────────────────────────────────────────────────────────────────────
+function newPlaybook(){
+  S.pb.editingId=null;
+  showPlaybookEditScreen(null);
+}
+
+function editPlaybook(id){
+  S.pb.editingId=id;
+  showPlaybookEditScreen(id);
+}
+
+function cancelPlaybookEdit(){
+  S.pb.editingId=undefined;
+  if(S.pb.selectedId){
+    const pb=S.playbooks.find(x=>x.id===S.pb.selectedId);
+    if(pb){showPlaybookDetail(pb);return;}
+  }
+  showPlaybookWelcome();
+}
+
+async function savePlaybookEdit(){
+  const name=document.getElementById('pb-edit-name').value.trim();
+  if(!name){showToast('Enter a playbook name','error');return;}
+  const desc=document.getElementById('pb-edit-desc').value.trim();
+  const isNew=S.pb.editingId===null;
+  let targetId;
+  if(isNew){
+    const nb={id:pbId(),name,description:desc,steps:[]};
+    S.playbooks.push(nb);
+    targetId=nb.id;
+  } else {
+    const i=S.playbooks.findIndex(x=>x.id===S.pb.editingId);
+    if(i>=0){S.playbooks[i].name=name;S.playbooks[i].description=desc;targetId=S.playbooks[i].id;}
+  }
+  S.pb.editingId=undefined;
+  S.pb.selectedId=targetId;
+  S.pb.paramValues={};
+  await window.electronAPI.savePlaybooks(S.playbooks);
+  showToast(isNew?'Playbook created!':'Playbook saved!');
+  renderPlaybookList();
+  const pb=S.playbooks.find(x=>x.id===targetId);
+  if(pb) showPlaybookDetail(pb);
+}
+
+function confirmDeletePlaybook(id){
+  const pb=S.playbooks.find(x=>x.id===id);
+  if(!pb) return;
+  openModal('Delete Playbook',`Delete "${pb.name}"? This cannot be undone.`,async()=>{
+    S.playbooks=S.playbooks.filter(x=>x.id!==id);
+    if(S.pb.selectedId===id){S.pb.selectedId=null;S.pb.paramValues={};}
+    closeModal();
+    await window.electronAPI.savePlaybooks(S.playbooks);
+    showToast('Playbook deleted');
+    renderPlaybookList();
+    showPlaybookWelcome();
+  });
+}
+
+// ── Steps ─────────────────────────────────────────────────────────────────────
+function toggleStepBehavior(pbId,stepId){
+  const pb=S.playbooks.find(x=>x.id===pbId);
+  const step=pb?.steps.find(x=>x.id===stepId);
+  if(!step) return;
+  step.behavior=step.behavior==='pause'?'continue':'pause';
+  window.electronAPI.savePlaybooks(S.playbooks);
+  const btn=document.querySelector(`#sc-${stepId} .step-behavior-btn`);
+  if(btn){
+    const isCont=step.behavior!=='pause';
+    btn.className=`step-behavior-btn ${isCont?'continue':'pause'}`;
+    btn.textContent=isCont?'▶ Continue':'⏸ Pause';
+  }
+}
+
+async function removeStep(pbId,stepId){
+  const pb=S.playbooks.find(x=>x.id===pbId);
+  if(!pb) return;
+  pb.steps=pb.steps.filter(x=>x.id!==stepId);
+  await window.electronAPI.savePlaybooks(S.playbooks);
+  showPlaybookDetail(pb);
+}
+
+// ── Step Picker ────────────────────────────────────────────────────────────────
+let _spPbId=null;
+
+function openStepPicker(pbId){
+  _spPbId=pbId;
+  document.getElementById('step-picker-search').value='';
+  renderStepPickerList('');
+  document.getElementById('step-picker-overlay').classList.add('show');
+  document.getElementById('step-picker-search').focus();
+}
+
+function closeStepPicker(){
+  document.getElementById('step-picker-overlay').classList.remove('show');
+  _spPbId=null;
+}
+
+function renderStepPickerList(q){
+  const list=document.getElementById('step-picker-list');
+  if(!list) return;
+  const filtered=S.templates.filter(t=>!q||
+    t.name.toLowerCase().includes(q)||
+    (t.description||'').toLowerCase().includes(q)||
+    t.category.toLowerCase().includes(q));
+  if(!filtered.length){
+    list.innerHTML='<div style="padding:18px;text-align:center;color:var(--muted);font-size:13px">No templates found</div>';
+    return;
+  }
+  const groups={};
+  for(const t of filtered){if(!groups[t.category])groups[t.category]=[];groups[t.category].push(t);}
+  list.innerHTML=Object.entries(groups).map(([cat,tpls])=>
+    `<span class="sp-cat-label">${catIcon(cat)} ${cat}</span>`+
+    tpls.map(t=>`<div class="sp-tpl-item" onclick="addStepFromPicker('${t.id}')">
+      <div class="sp-tpl-name">${esc(t.name)}</div>
+      ${t.description?`<div class="sp-tpl-desc">${esc(t.description)}</div>`:''}
+    </div>`).join('')
+  ).join('');
+}
+
+async function addStepFromPicker(templateId){
+  if(!_spPbId) return;
+  const pb=S.playbooks.find(x=>x.id===_spPbId);
+  if(!pb) return;
+  pb.steps.push({id:stepId(),templateId,behavior:'continue'});
+  await window.electronAPI.savePlaybooks(S.playbooks);
+  closeStepPicker();
+  renderPlaybookList();
+  showPlaybookDetail(pb);
+  showToast('Step added!');
+}
+
+// ── Generate ──────────────────────────────────────────────────────────────────
+function generatePlaybook(pbId){
+  const pb=S.playbooks.find(x=>x.id===pbId);
+  if(!pb||!pb.steps.length){showToast('No steps to generate','warn');return;}
+  const out=document.getElementById('pb-gen-output');
+  if(!out) return;
+
+  const cmds=pb.steps.map((step,i)=>{
+    const tpl=S.templates.find(x=>x.id===step.templateId);
+    if(!tpl) return{i,name:'[Deleted]',cmd:'(template not found)'};
+    let cmd=tpl.template;
+    for(const p of extractParams(tpl.template)) cmd=cmd.replaceAll(`{{${p}}}`,S.pb.paramValues[p]||`{{${p}}}`);
+    return{i,name:tpl.name,cmd};
+  });
+
+  window._pbCmds=cmds.map(x=>x.cmd);
+  window._pbAllCmds=cmds.map(x=>x.cmd).join('\n');
+
+  out.style.display='block';
+  out.innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div class="sec-title">Generated Commands</div>
+      <button class="btn btn-ghost" style="font-size:11px;padding:4px 10px" onclick="copyAllPbCmds()">📋 Copy All</button>
+    </div>
+    ${cmds.map(g=>`<div class="pb-gen-step">
+      <div class="pb-gen-step-hdr">
+        <span class="pb-gen-step-title">Step ${g.i+1}: ${esc(g.name)}</span>
+        <button class="btn btn-ghost" style="font-size:11px;padding:3px 9px" onclick="copyPbStepCmd(${g.i})">Copy</button>
+      </div>
+      <div class="pb-gen-cmd">${esc(g.cmd)}</div>
+    </div>`).join('')}`;
+}
+
+async function copyAllPbCmds(){
+  if(!window._pbAllCmds) return;
+  await window.electronAPI.copyToClipboard(window._pbAllCmds);
+  showToast('All commands copied!');
+}
+async function copyPbStepCmd(i){
+  if(!window._pbCmds) return;
+  await window.electronAPI.copyToClipboard(window._pbCmds[i]||'');
+  showToast('Command copied!');
+}
+
+// ── Execute ───────────────────────────────────────────────────────────────────
+async function executePlaybook(pbId){
+  const pb=S.playbooks.find(x=>x.id===pbId);
+  if(!pb||!pb.steps.length){showToast('No steps to execute','warn');return;}
+  if(!S.pb.connId){showToast('Select a connection first','error');return;}
+  const conn=S.connections.find(c=>c.id===S.pb.connId);
+  if(!conn){showToast('Connection not found','error');return;}
+
+  document.getElementById('pb-log-panel').style.display='block';
+  clearPbLog();
+  S.pb.isRunning=true;S.pb.stopRequested=false;
+  document.getElementById('btn-pb-execute').disabled=true;
+  document.getElementById('btn-pb-generate').disabled=true;
+  document.getElementById('btn-pb-stop').style.display='inline-flex';
+  document.getElementById('pb-run-status').textContent='Connecting…';
+
+  appendPbLog('Connecting to '+conn.name+'…','info');
+  const cr=await window.electronAPI.sshConnect(conn);
+  if(!cr.success){appendPbLog('❌ Connection failed: '+cr.error,'error');pbExecDone(false);return;}
+  S.pb.sessionId=cr.sessionId;
+  appendPbLog('✓ Connected\n','success');
+
+  for(let i=0;i<pb.steps.length;i++){
+    if(S.pb.stopRequested){appendPbLog('\n⏹ Stopped by user','warn');pbExecDone(false);return;}
+    const step=pb.steps[i];
+    const tpl=S.templates.find(x=>x.id===step.templateId);
+    if(!tpl){appendPbLog(`\n⚠️ Step ${i+1}: template not found, skipping`,'warn');continue;}
+
+    let cmd=tpl.template;
+    for(const p of extractParams(tpl.template)) cmd=cmd.replaceAll(`{{${p}}}`,S.pb.paramValues[p]||'');
+
+    appendPbLog(`\n${'═'.repeat(46)}\n▶ Step ${i+1}/${pb.steps.length}: ${tpl.name}\n${'═'.repeat(46)}\n`,'cmd');
+    document.getElementById('pb-run-status').textContent=`Step ${i+1}/${pb.steps.length}: ${tpl.name}`;
+
+    const er=await window.electronAPI.sshExecute(S.pb.sessionId,cmd);
+    if(!er.success){appendPbLog('\n❌ Error: '+er.error,'error');pbExecDone(false);return;}
+    if(er.exitCode!==0) appendPbLog(`\n⚠️ Exit code: ${er.exitCode}`,'warn');
+    else appendPbLog(`\n✓ Step ${i+1} completed\n`,'success');
+
+    // Pause if needed and not the last step
+    if(step.behavior==='pause'&&i<pb.steps.length-1&&!S.pb.stopRequested){
+      appendPbLog(`\n⏸ Paused after Step ${i+1} — click Continue to proceed\n`,'warn');
+      document.getElementById('pb-continue-bar').style.display='block';
+      await new Promise(resolve=>{S.pb.resolveContinue=resolve;});
+      document.getElementById('pb-continue-bar').style.display='none';
+      if(S.pb.stopRequested){pbExecDone(false);return;}
+    }
+  }
+
+  appendPbLog('\n🎉 Playbook completed successfully!','success');
+  pbExecDone(true);
+}
+
+function resumePlaybook(){
+  if(S.pb.resolveContinue){S.pb.resolveContinue();S.pb.resolveContinue=null;}
+}
+
+function stopPlaybook(){
+  S.pb.stopRequested=true;
+  if(S.pb.resolveContinue){S.pb.resolveContinue();S.pb.resolveContinue=null;}
+  appendPbLog('\n⏹ Stop requested…','warn');
+}
+
+async function pbExecDone(success){
+  S.pb.isRunning=false;
+  document.getElementById('btn-pb-execute').disabled=false;
+  document.getElementById('btn-pb-generate').disabled=false;
+  document.getElementById('btn-pb-stop').style.display='none';
+  document.getElementById('pb-continue-bar').style.display='none';
+  document.getElementById('pb-run-status').textContent=success?'✓ Done':'✗ Failed';
+  if(S.pb.sessionId){
+    await window.electronAPI.sshDisconnect(S.pb.sessionId);
+    S.pb.sessionId=null;
+  }
+}
+
+// ── Playbook SSH connect / disconnect ────────────────────────────────────────
+async function connectPbSsh(){
+  if(!S.pb.connId){showToast('Select a connection first','error');return;}
+  const conn=S.connections.find(c=>c.id===S.pb.connId);
+  if(!conn){showToast('Connection not found','error');return;}
+
+  // Update UI immediately
+  const dot=document.getElementById('pb-ssh-dot');
+  const st=document.getElementById('pb-ssh-status');
+  if(dot){dot.className='ssh-bar-dot connecting';}
+  if(st) st.textContent='Connecting…';
+
+  const r=await window.electronAPI.sshConnect(conn);
+  if(!r.success){
+    if(dot){dot.className='ssh-bar-dot error';}
+    if(st) st.textContent='Connection failed';
+    showToast(r.error||'Connection failed','error');
+    return;
+  }
+  S.pb.sessionId=r.sessionId;
+
+  // Swap button visibility
+  const btnConn=document.getElementById('btn-pb-connect');
+  const btnDisconn=document.getElementById('btn-pb-disconnect');
+  const sel=document.getElementById('pb-conn-select');
+  if(btnConn)  btnConn.style.display='none';
+  if(btnDisconn) btnDisconn.style.display='inline-flex';
+  if(sel) sel.disabled=true;
+  if(dot){dot.className='ssh-bar-dot connected';}
+  if(st){
+    const hostLabel=conn.type==='jump'
+      ?(conn.target?.username||'user')+'@'+(conn.target?.host||'?')
+      :(conn.username||'user')+'@'+(conn.host||'?');
+    st.textContent='Connected — '+hostLabel;
+  }
+  showToast('Playbook SSH connected','success');
+}
+
+async function disconnectPbSsh(){
+  if(S.pb.sessionId){
+    await window.electronAPI.sshDisconnect(S.pb.sessionId);
+    S.pb.sessionId=null;
+  }
+  const dot=document.getElementById('pb-ssh-dot');
+  const st=document.getElementById('pb-ssh-status');
+  const btnConn=document.getElementById('btn-pb-connect');
+  const btnDisconn=document.getElementById('btn-pb-disconnect');
+  const sel=document.getElementById('pb-conn-select');
+  if(btnConn)   btnConn.style.display='inline-flex';
+  if(btnDisconn) btnDisconn.style.display='none';
+  if(sel) sel.disabled=false;
+  if(dot){dot.className='ssh-bar-dot';}
+  if(st) st.textContent='Not connected';
+  showToast('Playbook SSH disconnected');
+}
+
+// ── Playbook log helpers ──────────────────────────────────────────────────────
+function appendPbLog(text,cls){
+  const el=document.getElementById('pb-log-output');
+  if(!el) return;
+  const span=document.createElement('span');
+  span.className='log-'+cls;
+  span.textContent=text+'\n';
+  el.appendChild(span);
+  el.scrollTop=el.scrollHeight;
+}
+function appendPbRaw(raw){
+  const el=document.getElementById('pb-log-output');
+  if(!el) return;
+  const div=document.createElement('div');
+  div.innerHTML=ansiToHtml(raw);
+  el.appendChild(div);
+  el.scrollTop=el.scrollHeight;
+}
+function clearPbLog(){const el=document.getElementById('pb-log-output');if(el)el.innerHTML='';}
+async function copyPbLog(){
+  const el=document.getElementById('pb-log-output');
+  if(!el) return;
+  await window.electronAPI.copyToClipboard(el.innerText);
+  showToast('Log copied!');
+}
 
 // ════════════════════════════════════════════════════════════
 //  CMD GEN — SSH TERMINAL
@@ -1925,6 +2657,13 @@ function bindEvents(){
   document.getElementById('modal-cancel').addEventListener('click',closeModal);
   document.getElementById('modal-confirm').addEventListener('click',()=>{if(_modalConfirmFn)_modalConfirmFn();});
   document.getElementById('edit-template').addEventListener('input',renderEditPreview);
+
+  // ── Step picker: close on Escape, Escape on modal too ────
+  document.addEventListener('keydown',(e)=>{
+    if(e.key==='Escape'){
+      if(document.getElementById('step-picker-overlay').classList.contains('show')) closeStepPicker();
+    }
+  });
 
   // ── CMD Terminal keyboard ─────────────────────────────────────────────────
   const termInput=document.getElementById('cmd-term-input');

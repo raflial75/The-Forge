@@ -83,6 +83,10 @@ ipcMain.handle('load-templates', async () => {
 });
 ipcMain.handle('save-templates', async (_, t) => { saveJson('templates.json', t); return { success: true }; });
 
+// ── IPC: Playbooks ─────────────────────────────────────────────────────────────
+ipcMain.handle('load-playbooks', async () => loadJson('playbooks.json', []));
+ipcMain.handle('save-playbooks', async (_, p) => { saveJson('playbooks.json', p); return { success: true }; });
+
 // ── IPC: Clipboard ────────────────────────────────────────────────────────────
 ipcMain.handle('copy-to-clipboard', async (_, text) => { clipboard.writeText(text); return true; });
 
