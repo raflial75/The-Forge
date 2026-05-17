@@ -178,8 +178,10 @@ ipcMain.handle('ssh-execute', async (event, { sessionId, command }) => {
     const session = sshSessions.get(sessionId);
     if (!session) return resolve({ success: false, error: 'Session not found' });
 
-    session.conn.exec(command, (err, stream) => {
+    session.conn.exec(command, { pty: true }, (err, stream) => {
       if (err) return resolve({ success: false, error: err.message });
+
+      session.activeStream = stream;
 
       stream.on('data', data => {
         event.sender.send('ssh-output', { sessionId, data: data.toString(), type: 'stdout' });
@@ -187,10 +189,36 @@ ipcMain.handle('ssh-execute', async (event, { sessionId, command }) => {
       stream.stderr.on('data', data => {
         event.sender.send('ssh-output', { sessionId, data: data.toString(), type: 'stderr' });
       });
-      stream.on('close', code => resolve({ success: true, exitCode: code }));
-      stream.on('error', err => resolve({ success: false, error: err.message }));
+      stream.on('close', code => {
+        session.activeStream = null;
+        resolve({ success: true, exitCode: code });
+      });
+      stream.on('error', err => {
+        session.activeStream = null;
+        resolve({ success: false, error: err.message });
+      });
     });
   });
+});
+
+// ── IPC: Send input to running process ───────────────────────────────────────
+ipcMain.handle('ssh-send-input', async (_, { sessionId, data }) => {
+  const session = sshSessions.get(sessionId);
+  if (!session || !session.activeStream) return { success: false, error: 'No active process' };
+  try {
+    session.activeStream.write(data);
+    return { success: true };
+  } catch (e) { return { success: false, error: e.message }; }
+});
+
+// ── IPC: Send Ctrl+C to running process ──────────────────────────────────────
+ipcMain.handle('ssh-interrupt', async (_, { sessionId }) => {
+  const session = sshSessions.get(sessionId);
+  if (!session || !session.activeStream) return { success: false, error: 'No active process' };
+  try {
+    session.activeStream.write('\x03');
+    return { success: true };
+  } catch (e) { return { success: false, error: e.message }; }
 });
 
 // ── IPC: SFTP Upload String Content ──────────────────────────────────────────

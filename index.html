@@ -362,6 +362,12 @@ html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var
 #cmd-term-send-btn{padding:9px 20px;background:var(--accent);color:#fff;border:none;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s;flex-shrink:0}
 #cmd-term-send-btn:hover{background:var(--accent-h)}
 #cmd-term-send-btn:disabled{opacity:.4;cursor:not-allowed}
+#cmd-term-stop-btn:hover{background:rgba(239,68,68,.22)}
+/* Input bar — running state */
+#cmd-term-input-bar.running{background:#0f1a0f}
+#cmd-term-input-bar.running #cmd-term-prompt-label{color:#fbbf24}
+#cmd-term-input-bar.running #cmd-term-input::placeholder{color:#4a5568}
+.term-stdin-echo{color:#fbbf24}
 </style>
 </head>
 <body>
@@ -787,7 +793,12 @@ html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var
       <input id="cmd-term-input" type="text"
         placeholder="Type a command… (Enter to send, ↑↓ for history)"
         autocomplete="off" autocorrect="off" spellcheck="false"/>
+      <button id="cmd-term-mask-btn" title="Toggle password mask" onclick="toggleInputMask()"
+        style="padding:9px 10px;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:13px;flex-shrink:0" >👁</button>
       <button id="cmd-term-send-btn" onclick="sendManualCmd()">Send ↵</button>
+      <button id="cmd-term-stop-btn" onclick="stopRunningCmd()"
+        style="display:none;padding:9px 16px;background:var(--red-d);color:var(--red);border:none;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;transition:background .15s"
+        title="Send Ctrl+C to stop running process">⏹ Stop</button>
     </div>
   </div>
 
@@ -1263,7 +1274,7 @@ async function testConnection(){
 
 // ── Script modification ──────────────────────────────────────────────────────
 function makeNonInteractive(content, vars){
-  let c=content;
+  let c=content.replace(/\r\n/g,'\n').replace(/\r/g,'\n'); // strip Windows CRLF
   // Replace: read -p "..." VAR or read -sp "..." VAR
   for(const [key,val] of Object.entries(vars)){
     if(val===null||val===undefined) continue;
@@ -1805,15 +1816,15 @@ async function _execCmdTerm(cmd){
   const promptText=(pl?pl.textContent.trimEnd():' $')+' ';
   appendCmdTermRaw(`<span class="term-prompt-echo">${esc(promptText)}</span><span class="term-cmd-echo">${esc(cmd)}</span>\n`);
 
-  S.cmdSsh.isRunning=true;
-  const sendBtn=document.getElementById('cmd-term-send-btn');
-  if(sendBtn) sendBtn.disabled=true;
+  setCmdRunningState(true);
 
   const result=await window.electronAPI.sshExecute(S.cmdSsh.sessionId, cmd);
 
-  S.cmdSsh.isRunning=false;
-  if(sendBtn) sendBtn.disabled=false;
-  document.getElementById('cmd-term-input')?.focus();
+  setCmdRunningState(false);
+  // Reset input type back to text after command finishes (in case user used password mask)
+  const inp=document.getElementById('cmd-term-input');
+  if(inp){ inp.type='text'; document.getElementById('cmd-term-mask-btn').textContent='👁'; }
+  inp?.focus();
 
   if(!result.success){
     appendCmdTermOutput('\x1b[0;31m[Error: '+result.error+']\x1b[0m\n');
@@ -1856,6 +1867,41 @@ async function copyCmdTermLog(){
   showToast('Terminal log copied!');
 }
 
+// Update UI running state (buttons, input bar color, placeholder)
+function setCmdRunningState(running){
+  S.cmdSsh.isRunning = running;
+  const inputBar  = document.getElementById('cmd-term-input-bar');
+  const sendBtn   = document.getElementById('cmd-term-send-btn');
+  const stopBtn   = document.getElementById('cmd-term-stop-btn');
+  const inp       = document.getElementById('cmd-term-input');
+  if(inputBar) inputBar.classList.toggle('running', running);
+  if(sendBtn)  sendBtn.style.display = running ? 'none' : '';
+  if(stopBtn)  stopBtn.style.display = running ? '' : 'none';
+  if(inp){
+    inp.placeholder = running
+      ? 'Process running… type input & Enter to send, or click ⏹ Stop'
+      : 'Type a command… (Enter to send, ↑↓ for history)';
+  }
+}
+
+// Send Ctrl+C to stop running process
+async function stopRunningCmd(){
+  if(!S.cmdSsh.sessionId) return;
+  await window.electronAPI.sshInterrupt(S.cmdSsh.sessionId);
+  appendCmdTermRaw('<span class="term-err">^C</span>\n');
+}
+
+// Toggle password mask on input
+function toggleInputMask(){
+  const inp = document.getElementById('cmd-term-input');
+  const btn = document.getElementById('cmd-term-mask-btn');
+  if(!inp) return;
+  const masked = inp.type === 'password';
+  inp.type  = masked ? 'text' : 'password';
+  btn.textContent = masked ? '👁' : '🔒';
+  inp.focus();
+}
+
 // Toggle terminal panel visibility
 function toggleCmdTerminal(){
   S.cmdSsh.termVisible=!S.cmdSsh.termVisible;
@@ -1880,34 +1926,57 @@ function bindEvents(){
   document.getElementById('modal-confirm').addEventListener('click',()=>{if(_modalConfirmFn)_modalConfirmFn();});
   document.getElementById('edit-template').addEventListener('input',renderEditPreview);
 
-  // ── CMD Terminal keyboard: Enter to send, ↑↓ for history ──
+  // ── CMD Terminal keyboard ─────────────────────────────────────────────────
   const termInput=document.getElementById('cmd-term-input');
   if(termInput){
-    termInput.addEventListener('keydown',(e)=>{
+    termInput.addEventListener('keydown',async (e)=>{
+
+      // Ctrl+C — always interrupt running process
+      if(e.ctrlKey && e.key==='c'){
+        if(S.cmdSsh.isRunning && S.cmdSsh.sessionId){
+          e.preventDefault();
+          await stopRunningCmd();
+          return;
+        }
+      }
+
+      // Enter
       if(e.key==='Enter'){
         e.preventDefault();
-        sendManualCmd();
+        if(S.cmdSsh.isRunning && S.cmdSsh.sessionId){
+          // Send as stdin to the running process
+          const val = termInput.value;
+          const display = termInput.type==='password' ? '••••••••' : val;
+          appendCmdTermRaw(`<span class="term-stdin-echo">${esc(display)}</span>\n`);
+          termInput.value='';
+          await window.electronAPI.sshSendInput(S.cmdSsh.sessionId, val+'\n');
+        } else {
+          sendManualCmd();
+        }
         return;
       }
-      const hist=S.cmdSsh.history;
-      if(e.key==='ArrowUp'){
-        e.preventDefault();
-        if(!hist.length) return;
-        if(S.cmdSsh.histIdx===-1) S.cmdSsh.histIdx=hist.length-1;
-        else if(S.cmdSsh.histIdx>0) S.cmdSsh.histIdx--;
-        termInput.value=hist[S.cmdSsh.histIdx]||'';
-        // move cursor to end
-        setTimeout(()=>termInput.setSelectionRange(termInput.value.length,termInput.value.length),0);
-        return;
-      }
-      if(e.key==='ArrowDown'){
-        e.preventDefault();
-        if(S.cmdSsh.histIdx===-1) return;
-        S.cmdSsh.histIdx++;
-        if(S.cmdSsh.histIdx>=hist.length){S.cmdSsh.histIdx=-1;termInput.value='';return;}
-        termInput.value=hist[S.cmdSsh.histIdx]||'';
-        setTimeout(()=>termInput.setSelectionRange(termInput.value.length,termInput.value.length),0);
-        return;
+
+      // ↑↓ history — only when NOT running
+      if(!S.cmdSsh.isRunning){
+        const hist=S.cmdSsh.history;
+        if(e.key==='ArrowUp'){
+          e.preventDefault();
+          if(!hist.length) return;
+          if(S.cmdSsh.histIdx===-1) S.cmdSsh.histIdx=hist.length-1;
+          else if(S.cmdSsh.histIdx>0) S.cmdSsh.histIdx--;
+          termInput.value=hist[S.cmdSsh.histIdx]||'';
+          setTimeout(()=>termInput.setSelectionRange(termInput.value.length,termInput.value.length),0);
+          return;
+        }
+        if(e.key==='ArrowDown'){
+          e.preventDefault();
+          if(S.cmdSsh.histIdx===-1) return;
+          S.cmdSsh.histIdx++;
+          if(S.cmdSsh.histIdx>=hist.length){S.cmdSsh.histIdx=-1;termInput.value='';return;}
+          termInput.value=hist[S.cmdSsh.histIdx]||'';
+          setTimeout(()=>termInput.setSelectionRange(termInput.value.length,termInput.value.length),0);
+          return;
+        }
       }
     });
   }

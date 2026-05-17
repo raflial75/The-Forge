@@ -18,11 +18,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
   listDir:          (p)       => ipcRenderer.invoke('list-dir', p),
 
   // ── SSH ────────────────────────────────────────────────────────────────
-  sshConnect:       (config)  => ipcRenderer.invoke('ssh-connect', config),
-  sshExecute:       (sid, cmd)=> ipcRenderer.invoke('ssh-execute', { sessionId: sid, command: cmd }),
+  sshConnect:       (config)   => ipcRenderer.invoke('ssh-connect', config),
+  sshExecute:       (sid, cmd) => ipcRenderer.invoke('ssh-execute', { sessionId: sid, command: cmd }),
+  sshSendInput:     (sid, data)=> ipcRenderer.invoke('ssh-send-input', { sessionId: sid, data }),
+  sshInterrupt:     (sid)      => ipcRenderer.invoke('ssh-interrupt', { sessionId: sid }),
   sftpUploadContent:(sid, content, remotePath) =>
-                               ipcRenderer.invoke('sftp-upload-content', { sessionId: sid, content, remotePath }),
-  sshDisconnect:    (sid)     => ipcRenderer.invoke('ssh-disconnect', { sessionId: sid }),
+                                ipcRenderer.invoke('sftp-upload-content', { sessionId: sid, content, remotePath }),
+  sshDisconnect:    (sid)      => ipcRenderer.invoke('ssh-disconnect', { sessionId: sid }),
 
   // SSH output streaming
   onSshOutput:  (cb) => ipcRenderer.on('ssh-output', (_, d) => cb(d)),
