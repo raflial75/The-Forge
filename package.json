@@ -1,0 +1,19 @@
+{
+  "name": "it-command-generator",
+  "version": "2.0.0",
+  "description": "IT Infrastructure Command Generator + NKP Deployment Automation",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "keywords": ["electron", "command", "generator", "nkp", "nutanix", "infrastructure", "devops"],
+  "author": "Rafli",
+  "license": "MIT",
+  "dependencies": {
+    "ssh2": "^1.15.0"
+  },
+  "devDependencies": {
+    "electron": "^28.3.0"
+  }
+}

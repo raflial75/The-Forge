@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>IT Command Generator</title>
+<style>
+/* ── Reset ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:       #0f172a;
+  --bg2:      #1e293b;
+  --bg3:      #293548;
+  --border:   #334155;
+  --focus:    #3b82f6;
+  --text:     #f1f5f9;
+  --text2:    #94a3b8;
+  --muted:    #64748b;
+  --accent:   #3b82f6;
+  --accent-h: #2563eb;
+  --accent-d: rgba(59,130,246,.15);
+  --green:    #10b981;
+  --green-d:  rgba(16,185,129,.15);
+  --yellow:   #f59e0b;
+  --red:      #ef4444;
+  --red-d:    rgba(239,68,68,.12);
+  --purple:   #a78bfa;
+  --r:8px; --rs:5px;
+}
+
+html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;overflow:hidden;user-select:none}
+
+/* ── Layout ── */
+#app{display:flex;height:100vh}
+
+/* ── Sidebar ── */
+#sidebar{width:270px;min-width:270px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+
+/* Nav tabs */
+.nav-tabs{display:flex;gap:2px;padding:10px 12px 0;border-bottom:1px solid var(--border);padding-bottom:0}
+.nav-tab{flex:1;padding:7px 4px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;text-align:center;transition:color .15s,border-color .15s;white-space:nowrap}
+.nav-tab:hover{color:var(--text)}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* Sidebar brand */
+.sidebar-brand{display:flex;align-items:center;gap:9px;padding:14px 16px 10px}
+.brand-icon{width:30px;height:30px;background:var(--accent);border-radius:var(--rs);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.brand-name{font-size:14px;font-weight:700;letter-spacing:-.3px}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:1px}
+
+/* Search */
+.sidebar-search{padding:0 12px 10px}
+.sidebar-search input{width:100%;padding:7px 11px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:13px;outline:none;transition:border-color .2s}
+.sidebar-search input:focus{border-color:var(--focus)}
+.sidebar-search input::placeholder{color:var(--muted)}
+
+/* Section label */
+.sec-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;padding:8px 16px 5px}
+
+/* Category buttons */
+.cat-list{display:flex;flex-direction:column;gap:2px;padding:0 8px}
+.cat-btn{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:var(--rs);cursor:pointer;font-size:13px;color:var(--text2);border:none;background:none;width:100%;text-align:left;transition:background .15s,color .15s}
+.cat-btn:hover{background:var(--bg3);color:var(--text)}
+.cat-btn.active{background:var(--accent-d);color:var(--accent);font-weight:600}
+.cat-count{margin-left:auto;background:var(--bg3);color:var(--muted);font-size:11px;padding:1px 7px;border-radius:10px}
+.cat-btn.active .cat-count{background:var(--accent-d);color:var(--accent)}
+
+/* Template list */
+.tpl-list-header{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 4px}
+.btn-new-tpl{display:flex;align-items:center;gap:4px;padding:4px 10px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);font-size:12px;font-weight:600;cursor:pointer}
+.btn-new-tpl:hover{background:var(--accent-h)}
+#template-list{flex:1;overflow-y:auto;padding:4px 8px 8px}
+#template-list::-webkit-scrollbar{width:5px}
+#template-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.tpl-item{padding:9px 11px;border-radius:var(--r);cursor:pointer;margin-bottom:2px;border:1px solid transparent;transition:background .15s}
+.tpl-item:hover{background:var(--bg3)}
+.tpl-item.active{background:var(--accent-d);border-color:rgba(59,130,246,.3)}
+.tpl-item-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl-item.active .tpl-item-name{color:var(--accent)}
+.tpl-item-desc{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl-empty{padding:18px 12px;text-align:center;color:var(--muted);font-size:13px}
+
+/* NKP sidebar */
+#sidebar-nkp{flex:1;overflow-y:auto;padding:0 0 8px}
+#sidebar-nkp::-webkit-scrollbar{width:5px}
+#sidebar-nkp::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.conn-card{margin:0 8px 4px;padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:border-color .15s}
+.conn-card:hover{border-color:var(--accent)}
+.conn-card.selected{border-color:var(--accent);background:var(--accent-d)}
+.conn-card-name{font-size:13px;font-weight:600}
+.conn-card-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.conn-card-type{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;margin-top:4px}
+.type-direct{background:rgba(16,185,129,.15);color:var(--green)}
+.type-jump{background:rgba(167,139,250,.15);color:var(--purple)}
+
+/* Connections sidebar */
+#sidebar-connections{flex:1;overflow-y:auto;padding:0 0 8px}
+
+/* ── Main ── */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* Topbar */
+#topbar{display:flex;align-items:center;justify-content:space-between;padding:0 22px;height:50px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0}
+#topbar-title{font-size:15px;font-weight:600}
+#topbar-actions{display:flex;gap:8px}
+
+/* Content area */
+#content-area{flex:1;overflow-y:auto;padding:22px}
+#content-area::-webkit-scrollbar{width:6px}
+#content-area::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:background .15s,opacity .15s}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover:not(:disabled){background:var(--accent-h)}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover:not(:disabled){background:var(--border);color:var(--text)}
+.btn-danger{background:var(--red-d);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.btn-danger:hover:not(:disabled){background:rgba(239,68,68,.22)}
+.btn-success{background:var(--green-d);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+.btn-success:hover:not(:disabled){background:rgba(16,185,129,.25)}
+
+/* ── CMD Gen screens ── */
+#screen-welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;color:var(--muted)}
+.welcome-icon{font-size:54px;margin-bottom:18px;opacity:.6}
+.welcome-title{font-size:21px;font-weight:700;color:var(--text);margin-bottom:9px}
+.welcome-desc{font-size:14px;color:var(--text2);max-width:430px;line-height:1.7;margin-bottom:26px}
+.welcome-hint{display:flex;flex-direction:column;gap:10px;align-items:flex-start;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px 26px;text-align:left}
+.hint-row{display:flex;align-items:center;gap:11px;font-size:13px;color:var(--text2)}
+.hint-badge{background:var(--accent-d);color:var(--accent);font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
+#screen-generate{display:none}
+#screen-edit{display:none}
+
+.tpl-info-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:15px 19px;margin-bottom:18px}
+.tpl-info-name{font-size:17px;font-weight:700;margin-bottom:5px}
+.tpl-info-desc{font-size:13px;color:var(--text2);margin-bottom:10px}
+.tpl-raw{font-family:Consolas,'Cascadia Code',monospace;font-size:12px;color:var(--muted);background:var(--bg);padding:9px 13px;border-radius:var(--rs);border:1px solid var(--border);word-break:break-all;line-height:1.6}
+.tpl-raw .ph{color:var(--yellow);font-weight:600}
+.cat-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600}
+
+.sec-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:11px}
+
+.params-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:13px;margin-bottom:22px}
+.param-field{display:flex;flex-direction:column;gap:5px}
+.param-label{font-size:12px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:6px}
+.param-name-tag{font-family:Consolas,monospace;font-size:11px;color:var(--yellow);background:rgba(245,158,11,.1);padding:1px 6px;border-radius:4px}
+.param-input{padding:8px 11px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s;user-select:text}
+.param-input:focus{border-color:var(--focus);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+.param-input::placeholder{color:var(--muted)}
+.param-input.filled{border-color:rgba(16,185,129,.4)}
+
+.cmd-output-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.cmd-output-hdr{display:flex;align-items:center;justify-content:space-between;padding:9px 15px;border-bottom:1px solid var(--border);background:var(--bg3)}
+.cmd-output-label{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;display:flex;align-items:center;gap:6px}
+.out-status{font-size:11px;padding:2px 8px;border-radius:10px}
+.out-status.ok{background:var(--green-d);color:var(--green)}
+.out-status.incomplete{background:rgba(245,158,11,.15);color:var(--yellow)}
+.out-actions{display:flex;gap:8px}
+#btn-copy-cmd{display:flex;align-items:center;gap:5px;padding:5px 13px;background:var(--accent);color:#fff;border:none;border-radius:var(--rs);font-size:13px;font-weight:600;cursor:pointer;transition:background .15s}
+#btn-copy-cmd:hover{background:var(--accent-h)}
+#btn-copy-cmd.copied{background:var(--green)}
+#btn-clear{padding:5px 11px;background:var(--bg);color:var(--text2);border:1px solid var(--border);border-radius:var(--rs);font-size:12px;cursor:pointer}
+#btn-clear:hover{background:var(--bg3)}
+#cmd-out-text{padding:16px 18px;font-family:Consolas,'Cascadia Code',monospace;font-size:13px;line-height:1.7;word-break:break-all;min-height:68px;user-select:text}
+.out-ph{color:var(--yellow);background:rgba(245,158,11,.12);padding:0 3px;border-radius:3px}
+.out-val{color:#34d399}
+
+/* Edit form */
+.form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:15px}
+.form-label{font-size:12px;font-weight:600;color:var(--text2)}
+.form-input{padding:8px 11px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:13px;outline:none;transition:border-color .2s;user-select:text}
+.form-input:focus{border-color:var(--focus)}
+.form-input::placeholder{color:var(--muted)}
+.form-textarea{resize:vertical;font-family:Consolas,monospace;font-size:13px;min-height:108px;line-height:1.6}
+.form-hint{font-size:11px;color:var(--muted);margin-top:2px}
+.form-hint code{background:rgba(245,158,11,.12);color:var(--yellow);padding:1px 5px;border-radius:3px;font-family:Consolas,monospace}
+
+/* Category colour map */
+.cat-Docker    {background:rgba(14,165,233,.15);color:#38bdf8}
+.cat-Kubernetes{background:rgba(99,102,241,.15);color:#818cf8}
+.cat-Nutanix   {background:rgba(245,101,41,.15);color:#fb923c}
+.cat-Linux     {background:rgba(16,185,129,.15);color:#34d399}
+.cat-Cloud-CLI {background:rgba(168,85,247,.15);color:#c084fc}
+.cat-Custom    {background:rgba(148,163,184,.15);color:var(--text2)}
+
+/* ══════════════════════════════════════════════
+   NKP DEPLOYMENT SCREEN
+══════════════════════════════════════════════ */
+#screen-nkp{display:none}
+.nkp-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:1100px){.nkp-layout{grid-template-columns:1fr}}
+
+.nkp-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+.nkp-panel-hdr{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--border);background:var(--bg3)}
+.nkp-panel-title{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:7px}
+.nkp-panel-body{padding:16px}
+
+/* Connection selector */
+.conn-select-row{display:flex;gap:8px;align-items:center}
+.conn-select-row select{flex:1;padding:8px 11px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:13px;outline:none}
+.conn-select-row select:focus{border-color:var(--focus)}
+.conn-status{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:12px;color:var(--text2)}
+.conn-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.conn-dot.connected{background:var(--green)}
+.conn-dot.connecting{background:var(--yellow);animation:pulse 1s infinite}
+.conn-dot.error{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Role selector */
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role-card{padding:14px;border:2px solid var(--border);border-radius:var(--r);cursor:pointer;transition:border-color .15s,background .15s}
+.role-card:hover{background:var(--bg3)}
+.role-card.active{border-color:var(--accent);background:var(--accent-d)}
+.role-card-icon{font-size:22px;margin-bottom:7px}
+.role-card-name{font-size:13px;font-weight:700}
+.role-card-desc{font-size:11px;color:var(--text2);margin-top:3px;line-height:1.5}
+
+/* Scenario selector */
+.scenario-list{display:flex;flex-direction:column;gap:7px}
+.scenario-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:background .15s,border-color .15s}
+.scenario-item:hover{background:var(--bg3)}
+.scenario-item.active{border-color:var(--accent);background:var(--accent-d)}
+.scenario-radio{width:16px;height:16px;border:2px solid var(--border);border-radius:50%;margin-top:1px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.scenario-item.active .scenario-radio{border-color:var(--accent)}
+.scenario-item.active .scenario-radio::after{content:'';width:8px;height:8px;background:var(--accent);border-radius:50%}
+.scenario-name{font-size:13px;font-weight:600}
+.scenario-desc{font-size:11px;color:var(--text2);margin-top:2px;line-height:1.5}
+
+/* NKP params form */
+.nkp-form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:13px}
+.nkp-field{display:flex;flex-direction:column;gap:5px}
+.nkp-label{font-size:12px;font-weight:600;color:var(--text2)}
+.nkp-input{padding:8px 11px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:13px;outline:none;transition:border-color .2s;user-select:text}
+.nkp-input:focus{border-color:var(--focus);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+.nkp-input::placeholder{color:var(--muted)}
+.nkp-input.filled{border-color:rgba(16,185,129,.4)}
+.nkp-req{color:var(--red);margin-left:2px}
+.nkp-hint{font-size:11px;color:var(--muted);margin-top:2px}
+.nkp-checkbox-row{display:flex;align-items:center;gap:8px;padding:8px 0}
+.nkp-checkbox-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+.nkp-checkbox-row label{font-size:13px;color:var(--text2);cursor:pointer;user-select:none}
+
+/* Sub-section separator */
+.form-subsection{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.form-subsection-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+
+/* Deploy button bar */
+.deploy-bar{display:flex;align-items:center;gap:12px;padding:14px 0 4px}
+#btn-deploy{padding:10px 28px;background:var(--green);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:700;cursor:pointer;transition:background .15s,transform .1s;display:flex;align-items:center;gap:8px}
+#btn-deploy:hover{background:#059669}
+#btn-deploy:active{transform:scale(.98)}
+#btn-deploy:disabled{opacity:.5;cursor:not-allowed}
+#btn-stop-deploy{padding:10px 18px;background:var(--red-d);color:var(--red);border:1px solid rgba(239,68,68,.3);border-radius:var(--r);font-size:13px;font-weight:700;cursor:pointer;display:none;align-items:center;gap:7px}
+#btn-stop-deploy:hover{background:rgba(239,68,68,.22)}
+
+/* Log terminal */
+#log-panel{display:none;margin-top:4px}
+.log-terminal-wrap{background:#0b0f1a;border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.log-terminal-hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#111827;border-bottom:1px solid var(--border)}
+.log-terminal-title{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.7px;display:flex;align-items:center;gap:7px}
+.log-dots{display:flex;gap:5px}
+.log-dot{width:11px;height:11px;border-radius:50%}
+.log-dot-red{background:#ff5f56}.log-dot-yellow{background:#ffbd2e}.log-dot-green{background:#27c93f}
+#log-output{padding:14px 16px;font-family:Consolas,'Cascadia Code','Courier New',monospace;font-size:12.5px;line-height:1.65;color:#d4d4d4;min-height:200px;max-height:440px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;user-select:text}
+#log-output::-webkit-scrollbar{width:6px}
+#log-output::-webkit-scrollbar-thumb{background:#334155;border-radius:3px}
+.log-info{color:#94a3b8}.log-success{color:#4ade80;font-weight:600}.log-error{color:#f87171;font-weight:600}.log-warn{color:#fbbf24}.log-cmd{color:#60a5fa}
+
+/* Scripts path config */
+.scripts-path-row{display:flex;gap:8px;align-items:center}
+.scripts-path-row input{flex:1;padding:7px 11px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:12px;outline:none;font-family:Consolas,monospace}
+.scripts-path-row input:focus{border-color:var(--focus)}
+
+/* ══════════════════════════════════════════════
+   CONNECTIONS SCREEN
+══════════════════════════════════════════════ */
+#screen-connections{display:none}
+.conn-layout{display:grid;grid-template-columns:1fr 1.2fr;gap:18px;align-items:start}
+@media(max-width:1100px){.conn-layout{grid-template-columns:1fr}}
+.conn-list-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.conn-list-panel-hdr{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--border);background:var(--bg3)}
+.conn-list{padding:8px}
+.conn-list-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:var(--r);cursor:pointer;margin-bottom:4px;border:1px solid transparent;transition:background .15s}
+.conn-list-item:hover{background:var(--bg3)}
+.conn-list-item.active{background:var(--accent-d);border-color:rgba(59,130,246,.3)}
+.conn-list-item-info .name{font-size:13px;font-weight:600}
+.conn-list-item-info .meta{font-size:11px;color:var(--muted);margin-top:2px}
+.conn-list-empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+.conn-actions{display:flex;gap:5px}
+.icon-btn{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:var(--rs);background:none;border:none;cursor:pointer;color:var(--text2);font-size:14px;transition:background .15s,color .15s}
+.icon-btn:hover{background:var(--bg3);color:var(--text)}
+.icon-btn.del:hover{background:var(--red-d);color:var(--red)}
+
+.conn-form-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.conn-form-panel-hdr{padding:11px 16px;border-bottom:1px solid var(--border);background:var(--bg3);font-size:13px;font-weight:700}
+.conn-form-body{padding:18px}
+
+/* Jump host split */
+.conn-host-split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.host-group{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.host-group-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.host-group-title.jump-col{color:var(--purple)}
+.host-group-title.target-col{color:var(--green)}
+
+/* Type toggle */
+.type-toggle{display:flex;gap:0;background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);overflow:hidden;margin-bottom:14px;width:fit-content}
+.type-toggle-btn{padding:6px 18px;background:none;border:none;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+.type-toggle-btn.active{background:var(--accent);color:#fff}
+
+/* ── Modal ── */
+#modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:1000}
+#modal-overlay.show{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:22px 26px;width:370px;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:9px}
+.modal-body{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px}
+
+/* ── Toast ── */
+#toast{position:fixed;bottom:22px;right:22px;background:var(--green);color:#fff;padding:9px 18px;border-radius:var(--r);font-size:13px;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.4);opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none;z-index:9999}
+#toast.show{opacity:1;transform:translateY(0)}
+#toast.error{background:var(--red)}
+#toast.warn{background:var(--yellow);color:#000}
+
+/* divider */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* ── CMD SSH Session Bar ───────────────────────────────────────── */
+#cmd-ssh-bar{border-bottom:1px solid var(--border);background:var(--bg2);padding:7px 20px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.ssh-bar-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;white-space:nowrap}
+#cmd-ssh-select{padding:5px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:13px;outline:none;min-width:190px}
+#cmd-ssh-select:focus{border-color:var(--focus)}
+.ssh-bar-status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.ssh-bar-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.ssh-bar-dot.connected{background:var(--green)}
+.ssh-bar-dot.connecting{background:var(--yellow);animation:pulse 1s infinite}
+.ssh-bar-dot.error{background:var(--red)}
+.ssh-bar-right{margin-left:auto;display:flex;gap:7px;align-items:center}
+
+/* ── CMD Terminal Panel ────────────────────────────────────────── */
+#cmd-terminal-panel{flex-shrink:0;background:#0b0f1a;display:flex;flex-direction:column;border-top:2px solid var(--border);height:300px;min-height:120px;max-height:600px}
+.term-resize-handle{height:4px;background:var(--border);cursor:ns-resize;flex-shrink:0;transition:background .15s}
+.term-resize-handle:hover{background:var(--accent)}
+.cmd-term-hdr{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:#111827;border-bottom:1px solid #1e293b;flex-shrink:0}
+.cmd-term-hdr-left{display:flex;align-items:center;gap:9px}
+.cmd-term-dots{display:flex;gap:4px}
+.cmd-term-dot{width:10px;height:10px;border-radius:50%}
+.cmd-term-title{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.6px}
+#cmd-term-host-label{font-size:11px;color:var(--accent);font-family:Consolas,monospace;background:var(--accent-d);padding:1px 8px;border-radius:9px}
+#cmd-term-output{flex:1;overflow-y:auto;padding:10px 14px;font-family:Consolas,'Cascadia Code',monospace;font-size:12.5px;line-height:1.65;color:#d4d4d4;white-space:pre-wrap;word-break:break-all;user-select:text}
+#cmd-term-output::-webkit-scrollbar{width:5px}
+#cmd-term-output::-webkit-scrollbar-thumb{background:#334155;border-radius:3px}
+.term-prompt-echo{color:#60a5fa;font-weight:600;user-select:none}
+.term-cmd-echo{color:#f1f5f9}
+.term-err{color:#f87171}
+.term-sys{color:#64748b;font-style:italic}
+#cmd-term-input-bar{display:flex;align-items:center;border-top:1px solid #1e293b;flex-shrink:0;background:#0d1220}
+#cmd-term-prompt-label{padding:9px 2px 9px 14px;font-family:Consolas,monospace;font-size:13px;color:#60a5fa;font-weight:600;white-space:nowrap;user-select:none;flex-shrink:0}
+#cmd-term-input{flex:1;padding:9px 8px;background:transparent;border:none;color:#f1f5f9;font-family:Consolas,monospace;font-size:13px;outline:none}
+#cmd-term-input::placeholder{color:#3d4f6a}
+#cmd-term-send-btn{padding:9px 20px;background:var(--accent);color:#fff;border:none;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s;flex-shrink:0}
+#cmd-term-send-btn:hover{background:var(--accent-h)}
+#cmd-term-send-btn:disabled{opacity:.4;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<aside id="sidebar">
+
+  <div class="sidebar-brand">
+    <div class="brand-icon">⚡</div>
+    <div>
+      <div class="brand-name">CMD Generator</div>
+      <div class="brand-sub">IT Infrastructure Tools</div>
+    </div>
+  </div>
+
+  <!-- Nav tabs -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-nav="cmdgen"       onclick="setNav('cmdgen')">⌨️ CMD Gen</button>
+    <button class="nav-tab"        data-nav="nkp"          onclick="setNav('nkp')">🚀 NKP</button>
+    <button class="nav-tab"        data-nav="connections"  onclick="setNav('connections')">🔌 Connect</button>
+  </div>
+
+  <!-- CMD Gen sidebar -->
+  <div id="sidebar-cmdgen" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+    <div class="sidebar-search" style="padding-top:10px">
+      <input type="text" id="search-input" placeholder="🔍  Search templates…"/>
+    </div>
+    <div class="sec-label">Categories</div>
+    <div class="cat-list" id="category-list"></div>
+    <div class="tpl-list-header">
+      <span class="sec-label" style="padding:0">Templates</span>
+      <button class="btn-new-tpl" id="btn-new-template">+ New</button>
+    </div>
+    <div id="template-list"></div>
+  </div>
+
+  <!-- NKP sidebar: connection quick-select -->
+  <div id="sidebar-nkp" style="display:none">
+    <div class="sec-label">Saved Connections</div>
+    <div id="nkp-conn-sidebar-list"></div>
+    <div style="padding:8px 12px">
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;font-size:12px" onclick="setNav('connections')">⚙️ Manage Connections</button>
+    </div>
+  </div>
+
+  <!-- Connections sidebar -->
+  <div id="sidebar-connections" style="display:none;flex:1;overflow-y:auto">
+    <div class="sec-label">Connections</div>
+    <div id="sidebar-conn-list"></div>
+  </div>
+
+</aside>
+
+<!-- ══════════ MAIN ══════════ -->
+<main id="main">
+  <div id="topbar">
+    <span id="topbar-title">IT Command Generator</span>
+    <div id="topbar-actions"></div>
+  </div>
+
+  <!-- ── CMD Gen SSH Session Bar (only visible in cmdgen nav) ── -->
+  <div id="cmd-ssh-bar" style="display:none">
+    <span class="ssh-bar-label">SSH</span>
+    <select id="cmd-ssh-select" onchange="onCmdSshSelectChange()">
+      <option value="">-- Select connection --</option>
+    </select>
+    <button class="btn btn-success" id="btn-cmd-connect"    onclick="connectCmdSsh()"    style="font-size:12px;padding:5px 14px">⚡ Connect</button>
+    <button class="btn btn-danger"  id="btn-cmd-disconnect" onclick="disconnectCmdSsh()" style="font-size:12px;padding:5px 14px;display:none">✕ Disconnect</button>
+    <div class="ssh-bar-status">
+      <span class="ssh-bar-dot" id="cmd-ssh-dot"></span>
+      <span id="cmd-ssh-status-text">Not connected</span>
+    </div>
+    <div class="ssh-bar-right">
+      <button class="btn btn-ghost" style="font-size:11px;padding:4px 9px" onclick="clearCmdTerm()">Clear</button>
+      <button class="btn btn-ghost" style="font-size:11px;padding:4px 9px" id="btn-toggle-term" onclick="toggleCmdTerminal()">▼ Terminal</button>
+    </div>
+  </div>
+
+  <div id="content-area">
+
+    <!-- ─── CMD GEN: Welcome ─── -->
+    <div id="screen-welcome">
+      <div class="welcome-icon">🖥️</div>
+      <div class="welcome-title">IT Command Generator</div>
+      <div class="welcome-desc">Select a command template, fill in the parameters, and copy your ready-to-use deployment command.</div>
+      <div class="welcome-hint">
+        <div class="hint-row"><span class="hint-badge">1</span>Pick a template from the sidebar or click <strong>+ New</strong></div>
+        <div class="hint-row"><span class="hint-badge">2</span>Fill in the <strong style="color:var(--yellow)">{{parameter}}</strong> fields</div>
+        <div class="hint-row"><span class="hint-badge">3</span>Click <strong>Copy Command</strong></div>
+      </div>
+    </div>
+
+    <!-- ─── CMD GEN: Generate ─── -->
+    <div id="screen-generate">
+      <div class="tpl-info-box">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:7px">
+          <div class="tpl-info-name" id="gen-tpl-name"></div>
+          <span class="cat-badge" id="gen-cat-badge"></span>
+        </div>
+        <div class="tpl-info-desc" id="gen-tpl-desc"></div>
+        <div class="sec-title" style="margin:10px 0 5px">Template</div>
+        <div class="tpl-raw" id="gen-tpl-raw"></div>
+      </div>
+      <div class="sec-title" id="params-title">Parameters</div>
+      <div class="params-grid" id="params-grid"></div>
+      <div class="cmd-output-box">
+        <div class="cmd-output-hdr">
+          <div class="cmd-output-label">⚡ Generated Command <span class="out-status" id="out-status"></span></div>
+          <div class="out-actions">
+            <button id="btn-clear" onclick="clearParams()">↺ Clear</button>
+            <button id="btn-copy-cmd" onclick="copyCommand()">📋 Copy Command</button>
+            <button id="btn-run-ssh" onclick="runTemplateViaSsh()" disabled
+              style="display:flex;align-items:center;gap:5px;padding:5px 13px;background:var(--green-d);color:var(--green);border:1px solid rgba(16,185,129,.3);border-radius:var(--rs);font-size:13px;font-weight:600;cursor:pointer;transition:background .15s"
+              title="Run this command on the connected SSH server">▶ Run via SSH</button>
+          </div>
+        </div>
+        <div id="cmd-out-text"></div>
+      </div>
+    </div>
+
+    <!-- ─── CMD GEN: Edit ─── -->
+    <div id="screen-edit">
+      <div class="form-group">
+        <label class="form-label">Template Name</label>
+        <input type="text" class="form-input" id="edit-name" placeholder="e.g. Deploy App to Production"/>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <input type="text" class="form-input" id="edit-category" placeholder="Docker, Kubernetes, Nutanix…" list="cat-dl"/>
+          <datalist id="cat-dl"><option value="Docker"><option value="Kubernetes"><option value="Nutanix"><option value="Linux"><option value="Cloud CLI"><option value="Custom"></datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+          <input type="text" class="form-input" id="edit-desc" placeholder="Short description"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Command Template</label>
+        <textarea class="form-input form-textarea" id="edit-template" placeholder="e.g. kubectl apply -f {{manifest}} --namespace {{namespace}}"></textarea>
+        <div class="form-hint">Use <code>{{parameter_name}}</code> for values you want to fill in.</div>
+      </div>
+      <div id="edit-preview-wrap" style="display:none">
+        <div class="divider"></div>
+        <div class="sec-title">Detected Parameters</div>
+        <div id="edit-preview-params" style="display:flex;flex-wrap:wrap;gap:7px"></div>
+      </div>
+    </div>
+
+    <!-- ─── NKP DEPLOYMENT ─── -->
+    <div id="screen-nkp">
+
+      <!-- Scripts path config -->
+      <div class="nkp-panel">
+        <div class="nkp-panel-hdr">
+          <div class="nkp-panel-title">📁 Scripts Directory</div>
+          <button class="btn btn-ghost" style="font-size:11px;padding:4px 10px" onclick="saveScriptsPath()">Save</button>
+        </div>
+        <div class="nkp-panel-body">
+          <div class="scripts-path-row">
+            <input type="text" id="scripts-path-input" placeholder="Path to folder containing .sh scripts"/>
+            <button class="btn btn-ghost" style="font-size:12px" onclick="browseScriptsDir()">Browse…</button>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:7px">
+            Put your <code style="color:var(--yellow)">bastion_setup.sh</code>, <code style="color:var(--yellow)">harbor_setup.sh</code>, <code style="color:var(--yellow)">push_bundle.sh</code> in this folder.
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+        <!-- Left column -->
+        <div>
+          <!-- Connection -->
+          <div class="nkp-panel">
+            <div class="nkp-panel-hdr">
+              <div class="nkp-panel-title">🔌 SSH Connection</div>
+            </div>
+            <div class="nkp-panel-body">
+              <div class="conn-select-row">
+                <select id="nkp-conn-select" onchange="onNkpConnChange()">
+                  <option value="">-- Select connection --</option>
+                </select>
+                <button class="btn btn-ghost" style="font-size:12px;padding:6px 10px" onclick="testConnection()" id="btn-test-conn">Test</button>
+              </div>
+              <div class="conn-status">
+                <span class="conn-dot" id="conn-dot"></span>
+                <span id="conn-status-text">Not connected</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- VM Role -->
+          <div class="nkp-panel">
+            <div class="nkp-panel-hdr">
+              <div class="nkp-panel-title">🖥️ VM Role</div>
+            </div>
+            <div class="nkp-panel-body">
+              <div class="role-grid">
+                <div class="role-card active" id="role-registry" onclick="setVmRole('registry')">
+                  <div class="role-card-icon">🏛️</div>
+                  <div class="role-card-name">Registry VM</div>
+                  <div class="role-card-desc">Setup Harbor container registry with SSL</div>
+                </div>
+                <div class="role-card" id="role-bastion" onclick="setVmRole('bastion')">
+                  <div class="role-card-icon">🛡️</div>
+                  <div class="role-card-name">Bastion VM</div>
+                  <div class="role-card-desc">Setup NKP management environment</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scenario (Bastion only) -->
+          <div class="nkp-panel" id="scenario-panel" style="display:none">
+            <div class="nkp-panel-hdr">
+              <div class="nkp-panel-title">📋 Deployment Scenario</div>
+            </div>
+            <div class="nkp-panel-body">
+              <div class="scenario-list">
+                <div class="scenario-item active" id="sc-fresh" onclick="setScenario('fresh_install')">
+                  <div class="scenario-radio"></div>
+                  <div><div class="scenario-name">Fresh Install / Upgrade</div><div class="scenario-desc">Setup Bastion + download bundle + push images to Registry</div></div>
+                </div>
+                <div class="scenario-item" id="sc-redeploy" onclick="setScenario('redeploy')">
+                  <div class="scenario-radio"></div>
+                  <div><div class="scenario-name">Redeploy</div><div class="scenario-desc">Setup Bastion only — images already in Registry</div></div>
+                </div>
+                <div class="scenario-item" id="sc-push" onclick="setScenario('push_only')">
+                  <div class="scenario-radio"></div>
+                  <div><div class="scenario-name">Push Images Only</div><div class="scenario-desc">Push images to Registry — Bastion already set up</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Parameters -->
+        <div>
+          <div class="nkp-panel">
+            <div class="nkp-panel-hdr">
+              <div class="nkp-panel-title">⚙️ Parameters</div>
+              <button class="btn btn-ghost" style="font-size:11px;padding:4px 9px" onclick="clearNkpParams()">Clear</button>
+            </div>
+            <div class="nkp-panel-body" id="nkp-params-body">
+              <!-- injected dynamically -->
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end grid -->
+
+      <!-- Deploy bar -->
+      <div class="deploy-bar">
+        <button id="btn-deploy" onclick="startDeployment()">🚀 Start Deployment</button>
+        <button id="btn-stop-deploy" onclick="stopDeployment()">⏹ Stop</button>
+        <span id="deploy-status-text" style="font-size:12px;color:var(--muted)"></span>
+      </div>
+
+      <!-- Log terminal -->
+      <div id="log-panel">
+        <div class="log-terminal-wrap">
+          <div class="log-terminal-hdr">
+            <div class="log-terminal-title">
+              <div class="log-dots"><div class="log-dot log-dot-red"></div><div class="log-dot log-dot-yellow"></div><div class="log-dot log-dot-green"></div></div>
+              Execution Log
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost" style="font-size:11px;padding:4px 9px" onclick="clearLog()">Clear</button>
+              <button class="btn btn-ghost" style="font-size:11px;padding:4px 9px" onclick="copyLog()">Copy Log</button>
+            </div>
+          </div>
+          <div id="log-output"></div>
+        </div>
+      </div>
+    </div><!-- end screen-nkp -->
+
+    <!-- ─── CONNECTIONS ─── -->
+    <div id="screen-connections">
+      <div class="conn-layout">
+
+        <!-- Left: connection list -->
+        <div class="conn-list-panel">
+          <div class="conn-list-panel-hdr">
+            <span style="font-size:13px;font-weight:700">Saved Connections</span>
+            <button class="btn btn-primary" style="font-size:12px;padding:5px 12px" onclick="newConnection()">+ Add</button>
+          </div>
+          <div class="conn-list" id="conn-list-body"></div>
+        </div>
+
+        <!-- Right: connection form -->
+        <div class="conn-form-panel" id="conn-form-panel">
+          <div class="conn-form-panel-hdr" id="conn-form-title">New Connection</div>
+          <div class="conn-form-body">
+
+            <div class="form-group">
+              <label class="form-label">Connection Name</label>
+              <input type="text" class="form-input" id="cf-name" placeholder="e.g. Registry VM — Production"/>
+            </div>
+
+            <!-- Type toggle -->
+            <div style="margin-bottom:14px">
+              <div class="form-label" style="margin-bottom:7px">Connection Type</div>
+              <div class="type-toggle">
+                <button class="type-toggle-btn active" id="type-direct-btn" onclick="setConnType('direct')">Direct SSH</button>
+                <button class="type-toggle-btn"        id="type-jump-btn"   onclick="setConnType('jump')">Via Jump Host</button>
+              </div>
+            </div>
+
+            <!-- Direct SSH fields -->
+            <div id="cf-direct">
+              <div style="display:grid;grid-template-columns:1fr auto;gap:10px">
+                <div class="form-group">
+                  <label class="form-label">Host / IP</label>
+                  <input type="text" class="form-input" id="cf-host" placeholder="192.168.1.10"/>
+                </div>
+                <div class="form-group" style="width:80px">
+                  <label class="form-label">Port</label>
+                  <input type="text" class="form-input" id="cf-port" value="22"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" class="form-input" id="cf-user" placeholder="admin"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Auth Type</label>
+                <select class="form-input" id="cf-auth" onchange="onAuthTypeChange('direct')">
+                  <option value="password">Password</option>
+                  <option value="key">Private Key (file path)</option>
+                </select>
+              </div>
+              <div class="form-group" id="cf-password-group">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-input" id="cf-password" placeholder="••••••••" autocomplete="new-password"/>
+              </div>
+              <div class="form-group" id="cf-key-group" style="display:none">
+                <label class="form-label">Private Key Path</label>
+                <input type="text" class="form-input" id="cf-key" placeholder="C:\Users\rafli\.ssh\id_rsa"/>
+              </div>
+            </div>
+
+            <!-- Jump host fields -->
+            <div id="cf-jump" style="display:none">
+              <div class="conn-host-split">
+                <!-- Jump host -->
+                <div class="host-group">
+                  <div class="host-group-title jump-col">🔀 Jump Host</div>
+                  <div class="form-group">
+                    <label class="form-label">Host / IP</label>
+                    <input type="text" class="form-input" id="jf-host" placeholder="jump.example.com"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Port</label>
+                    <input type="text" class="form-input" id="jf-port" value="22"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-input" id="jf-user" placeholder="admin"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="jf-password" placeholder="••••••••" autocomplete="new-password"/>
+                  </div>
+                </div>
+                <!-- Target host -->
+                <div class="host-group">
+                  <div class="host-group-title target-col">🎯 Target VM</div>
+                  <div class="form-group">
+                    <label class="form-label">Host / IP</label>
+                    <input type="text" class="form-input" id="tf-host" placeholder="192.168.100.10"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Port</label>
+                    <input type="text" class="form-input" id="tf-port" value="22"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-input" id="tf-user" placeholder="admin"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="tf-password" placeholder="••••••••" autocomplete="new-password"/>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:6px">
+              <button class="btn btn-primary" onclick="saveConnection()">💾 Save Connection</button>
+              <button class="btn btn-ghost" onclick="cancelConnEdit()">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- end screen-connections -->
+
+  </div><!-- end content-area -->
+
+  <!-- ── CMD Gen Interactive Terminal ─────────────────────────── -->
+  <div id="cmd-terminal-panel" style="display:none">
+    <div class="term-resize-handle" id="term-resize-handle"></div>
+    <div class="cmd-term-hdr">
+      <div class="cmd-term-hdr-left">
+        <div class="cmd-term-dots">
+          <div class="cmd-term-dot" style="background:#ff5f56"></div>
+          <div class="cmd-term-dot" style="background:#ffbd2e"></div>
+          <div class="cmd-term-dot" style="background:#27c93f"></div>
+        </div>
+        <span class="cmd-term-title">Terminal</span>
+        <span id="cmd-term-host-label"></span>
+      </div>
+      <div style="display:flex;gap:7px">
+        <button class="btn btn-ghost" style="font-size:11px;padding:3px 8px" onclick="copyCmdTermLog()">Copy Log</button>
+        <button class="btn btn-ghost" style="font-size:11px;padding:3px 8px" onclick="clearCmdTerm()">Clear</button>
+      </div>
+    </div>
+    <div id="cmd-term-output"></div>
+    <div id="cmd-term-input-bar">
+      <span id="cmd-term-prompt-label">$&nbsp;</span>
+      <input id="cmd-term-input" type="text"
+        placeholder="Type a command… (Enter to send, ↑↓ for history)"
+        autocomplete="off" autocorrect="off" spellcheck="false"/>
+      <button id="cmd-term-send-btn" onclick="sendManualCmd()">Send ↵</button>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<div id="toast"></div>
+<div id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Confirm</div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modal-cancel">Cancel</button>
+      <button class="btn btn-danger" id="modal-confirm">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════════
+const S = {
+  nav: 'cmdgen',
+  // CMD Gen
+  templates: [], selectedTplId: null, activeCategory: 'All', editingTplId: undefined, paramValues: {},
+  // Connections & Settings
+  connections: [],
+  settings: { scriptsPath: '', remoteScriptsPath: '/tmp/nkp-deploy' },
+  // NKP
+  nkp: {
+    selectedConnId: null, vmRole: 'registry', scenario: 'fresh_install',
+    sessionId: null, isExecuting: false, stopRequested: false,
+    params: {
+      // Harbor
+      harborHostname:'', country:'ID', state:'Jakarta', city:'Jakarta',
+      organization:'', orgUnit:'IT', harborVersion:'2.11.1', harborUrl:'',
+      // Bastion
+      nkpVersion:'', nkpCliUrl:'', addCaTrust:false, remoteHost:'', caTrustPath:'', nkpBundleUrl:'',
+      // Push
+      registryUrl:'', registryUser:'', registryPassword:'',
+    },
+  },
+  // Connections form
+  editingConnId: null, connType: 'direct',
+  // CMD Gen SSH session
+  cmdSsh: {
+    sessionId: null, connId: null, termVisible: true,
+    history: [], histIdx: -1,   // command history
+    isRunning: false,
+  },
+};
+
+// ════════════════════════════════════════════════════════════
+//  BOOT
+// ════════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', async () => {
+  [S.templates, S.connections, S.settings] = await Promise.all([
+    window.electronAPI.loadTemplates(),
+    window.electronAPI.loadConnections(),
+    window.electronAPI.loadSettings(),
+  ]);
+  document.getElementById('scripts-path-input').value = S.settings.scriptsPath || '';
+  window.electronAPI.onSshOutput(onSshOutput);
+  bindEvents();
+  renderAll();
+});
+
+// ════════════════════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════════════════════
+function setNav(nav) {
+  S.nav = nav;
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.nav === nav));
+  document.getElementById('sidebar-cmdgen').style.display     = nav==='cmdgen'      ? 'flex' : 'none';
+  document.getElementById('sidebar-nkp').style.display        = nav==='nkp'         ? 'block' : 'none';
+  document.getElementById('sidebar-connections').style.display= nav==='connections' ? 'block' : 'none';
+  // SSH bar + terminal only in cmdgen
+  const sshBar = document.getElementById('cmd-ssh-bar');
+  const termPanel = document.getElementById('cmd-terminal-panel');
+  if(sshBar) sshBar.style.display = nav==='cmdgen' ? 'flex' : 'none';
+  if(termPanel) termPanel.style.display = (nav==='cmdgen' && S.cmdSsh.sessionId && S.cmdSsh.termVisible) ? 'flex' : 'none';
+  if (nav === 'cmdgen') {
+    renderCmdSshSelect();
+    renderMainCmdGen();
+  } else if (nav === 'nkp') {
+    showScreen('nkp');
+    renderNkpConnSidebar();
+    renderNkpConnSelect();
+    document.getElementById('topbar-title').textContent = 'NKP Deployment Automation';
+    document.getElementById('topbar-actions').innerHTML = '';
+  } else if (nav === 'connections') {
+    showScreen('connections');
+    renderConnList();
+    document.getElementById('topbar-title').textContent = 'SSH Connections';
+    document.getElementById('topbar-actions').innerHTML = '<button class="btn btn-primary" onclick="newConnection()">+ Add Connection</button>';
+  }
+}
+
+function showScreen(name) {
+  ['welcome','generate','edit','nkp','connections'].forEach(n => {
+    const el = document.getElementById('screen-' + n);
+    if (el) el.style.display = 'none';
+  });
+  const el = document.getElementById('screen-' + name);
+  if (el) el.style.display = 'block';
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDER ALL
+// ════════════════════════════════════════════════════════════
+function renderAll() {
+  renderCategories();
+  renderTemplateList();
+  renderMainCmdGen();
+  renderNkpConnSidebar();
+  renderNkpConnSelect();
+  renderNkpParams();
+  renderConnList();
+  renderCmdSshSelect();
+}
+
+// ════════════════════════════════════════════════════════════
+//  CMD GEN
+// ════════════════════════════════════════════════════════════
+function catIcon(c){return{All:'🗂️',Docker:'🐳',Kubernetes:'☸️',Nutanix:'🔶',Linux:'🐧','Cloud CLI':'☁️',Custom:'⚙️'}[c]||'📁'}
+function catClass(c){return 'cat-'+c.replace(/\s+/g,'-')}
+
+function getAllCategories(){
+  const all=['All',...new Set(S.templates.map(t=>t.category).filter(Boolean))];
+  const order=['All','Docker','Kubernetes','Nutanix','Linux','Cloud CLI','Custom'];
+  const extra=all.filter(c=>!order.includes(c));
+  return [...order.filter(c=>all.includes(c)),...extra];
+}
+
+function getFilteredTemplates(){
+  const q=document.getElementById('search-input').value.toLowerCase().trim();
+  return S.templates.filter(t=>{
+    const mc=S.activeCategory==='All'||t.category===S.activeCategory;
+    const mq=!q||t.name.toLowerCase().includes(q)||(t.description||'').toLowerCase().includes(q)||t.template.toLowerCase().includes(q);
+    return mc&&mq;
+  });
+}
+
+function extractParams(tpl){
+  const seen=new Set();const r=[];
+  for(const m of tpl.matchAll(/\{\{(\w+)\}\}/g))if(!seen.has(m[1])){seen.add(m[1]);r.push(m[1]);}
+  return r;
+}
+
+function genId(){return 'tpl-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)}
+
+function renderCategories(){
+  const cats=getAllCategories();
+  document.getElementById('category-list').innerHTML=cats.map(c=>{
+    const cnt=c==='All'?S.templates.length:S.templates.filter(t=>t.category===c).length;
+    return `<button class="cat-btn ${S.activeCategory===c?'active':''}" onclick="selectCategory('${c}')">
+      <span>${catIcon(c)}</span><span>${c}</span><span class="cat-count">${cnt}</span>
+    </button>`;
+  }).join('');
+}
+
+function renderTemplateList(){
+  const fl=getFilteredTemplates();
+  document.getElementById('template-list').innerHTML=fl.length===0
+    ?'<div class="tpl-empty">No templates found</div>'
+    :fl.map(t=>`<div class="tpl-item ${S.selectedTplId===t.id?'active':''}" onclick="selectTemplate('${t.id}')">
+        <div class="tpl-item-name">${esc(t.name)}</div>
+        <div class="tpl-item-desc">${esc(t.description||t.template)}</div>
+      </div>`).join('');
+}
+
+function renderMainCmdGen(){
+  if(S.editingTplId!==undefined){
+    showEditScreen(S.editingTplId);
+  } else if(S.selectedTplId){
+    const t=S.templates.find(x=>x.id===S.selectedTplId);
+    if(t) showGenerateScreen(t); else showWelcomeScreen();
+  } else {
+    showWelcomeScreen();
+  }
+}
+
+function showWelcomeScreen(){
+  showScreen('welcome');
+  document.getElementById('topbar-title').textContent='IT Command Generator';
+  document.getElementById('topbar-actions').innerHTML='';
+}
+
+function showGenerateScreen(tpl){
+  showScreen('generate');
+  document.getElementById('topbar-title').textContent=tpl.name;
+  document.getElementById('topbar-actions').innerHTML=`
+    <button class="btn btn-ghost" onclick="startEdit('${tpl.id}')">✏️ Edit</button>
+    <button class="btn btn-danger" onclick="confirmDeleteTpl('${tpl.id}')">🗑️ Delete</button>`;
+  document.getElementById('gen-tpl-name').textContent=tpl.name;
+  document.getElementById('gen-tpl-desc').textContent=tpl.description||'';
+  const badge=document.getElementById('gen-cat-badge');
+  badge.textContent=catIcon(tpl.category)+' '+tpl.category;
+  badge.className='cat-badge '+catClass(tpl.category);
+  document.getElementById('gen-tpl-raw').innerHTML=esc(tpl.template).replace(/\{\{(\w+)\}\}/g,'<span class="ph">{{$1}}</span>');
+  const params=extractParams(tpl.template);
+  const title=document.getElementById('params-title');
+  title.textContent=params.length?`Parameters (${params.length})`:'Parameters';
+  document.getElementById('params-grid').innerHTML=params.length===0
+    ?'<div style="color:var(--muted);font-size:13px">No parameters in this template.</div>'
+    :params.map(p=>`<div class="param-field">
+        <label class="param-label"><span class="param-name-tag">{{${p}}}</span>${fmtLabel(p)}</label>
+        <input type="text" class="param-input ${S.paramValues[p]?'filled':''}" data-param="${p}"
+          placeholder="Enter ${fmtLabel(p).toLowerCase()}…" value="${esc(S.paramValues[p]||'')}"
+          oninput="onParamInput('${p}',this.value)"/>
+      </div>`).join('');
+  updateCmdOutput(tpl);
+}
+
+function showEditScreen(id){
+  showScreen('edit');
+  const isNew=id===null;
+  document.getElementById('topbar-title').textContent=isNew?'New Template':'Edit Template';
+  document.getElementById('topbar-actions').innerHTML=`
+    <button class="btn btn-ghost" onclick="cancelEdit()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveEdit()">💾 Save Template</button>`;
+  if(isNew){
+    document.getElementById('edit-name').value='';
+    document.getElementById('edit-category').value=S.activeCategory!=='All'?S.activeCategory:'';
+    document.getElementById('edit-desc').value='';
+    document.getElementById('edit-template').value='';
+  } else {
+    const t=S.templates.find(x=>x.id===id);
+    if(t){document.getElementById('edit-name').value=t.name;document.getElementById('edit-category').value=t.category;document.getElementById('edit-desc').value=t.description||'';document.getElementById('edit-template').value=t.template;}
+  }
+  renderEditPreview();
+}
+
+function renderEditPreview(){
+  const raw=document.getElementById('edit-template').value;
+  const params=extractParams(raw);
+  const wrap=document.getElementById('edit-preview-wrap');
+  if(!params.length){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  document.getElementById('edit-preview-params').innerHTML=params.map(p=>
+    `<span style="background:rgba(245,158,11,.12);color:var(--yellow);font-family:monospace;font-size:12px;padding:4px 10px;border-radius:5px;border:1px solid rgba(245,158,11,.25)">{{${p}}}</span>`).join('');
+}
+
+function updateCmdOutput(tpl){
+  const params=extractParams(tpl.template);
+  const all=params.every(p=>S.paramValues[p]);
+  const st=document.getElementById('out-status');
+  st.textContent=all?'✓ Ready':'Filling…';
+  st.className='out-status '+(all?'ok':'incomplete');
+  document.getElementById('cmd-out-text').innerHTML=esc(tpl.template).replace(/\{\{(\w+)\}\}/g,(_,p)=>{
+    const v=S.paramValues[p];
+    return v?`<span class="out-val">${esc(v)}</span>`:`<span class="out-ph">{{${p}}}</span>`;
+  });
+}
+
+function getGeneratedCommand(tpl){
+  let c=tpl.template;
+  for(const p of extractParams(tpl.template)) c=c.replaceAll(`{{${p}}}`,S.paramValues[p]||`{{${p}}}`);
+  return c;
+}
+
+// CMD Gen actions
+function selectCategory(c){S.activeCategory=c;renderCategories();renderTemplateList();}
+function selectTemplate(id){S.selectedTplId=id;S.editingTplId=undefined;S.paramValues={};renderTemplateList();const t=S.templates.find(x=>x.id===id);if(t)showGenerateScreen(t);else showWelcomeScreen();}
+function onParamInput(p,v){S.paramValues[p]=v.trim();document.querySelector(`[data-param="${p}"]`)?.classList.toggle('filled',!!v.trim());const t=S.templates.find(x=>x.id===S.selectedTplId);if(t)updateCmdOutput(t);}
+function clearParams(){S.paramValues={};const t=S.templates.find(x=>x.id===S.selectedTplId);if(t)showGenerateScreen(t);}
+async function copyCommand(){const t=S.templates.find(x=>x.id===S.selectedTplId);if(!t)return;await window.electronAPI.copyToClipboard(getGeneratedCommand(t));const b=document.getElementById('btn-copy-cmd');b.textContent='✓ Copied!';b.classList.add('copied');setTimeout(()=>{b.textContent='📋 Copy Command';b.classList.remove('copied');},1800);showToast('Command copied!');}
+function startEdit(id){S.editingTplId=id;showEditScreen(id);}
+function cancelEdit(){S.editingTplId=undefined;renderMainCmdGen();}
+async function saveEdit(){
+  const name=document.getElementById('edit-name').value.trim();
+  const cat=document.getElementById('edit-category').value.trim()||'Custom';
+  const desc=document.getElementById('edit-desc').value.trim();
+  const tpl=document.getElementById('edit-template').value.trim();
+  if(!name){showToast('Enter a template name','error');return;}
+  if(!tpl){showToast('Enter a command template','error');return;}
+  const isNew=S.editingTplId===null;
+  if(isNew){const n={id:genId(),name,category:cat,description:desc,template:tpl};S.templates.push(n);S.selectedTplId=n.id;}
+  else{const i=S.templates.findIndex(x=>x.id===S.editingTplId);if(i>=0){S.templates[i]={...S.templates[i],name,category:cat,description:desc,template:tpl};S.selectedTplId=S.templates[i].id;}}
+  S.editingTplId=undefined;S.paramValues={};
+  await window.electronAPI.saveTemplates(S.templates);
+  showToast(isNew?'Template created!':'Template saved!');
+  renderAll();
+}
+function confirmDeleteTpl(id){const t=S.templates.find(x=>x.id===id);if(!t)return;openModal('Delete Template',`Delete "${t.name}"? This cannot be undone.`,()=>deleteTpl(id));}
+async function deleteTpl(id){S.templates=S.templates.filter(x=>x.id!==id);S.selectedTplId=null;S.editingTplId=undefined;closeModal();await window.electronAPI.saveTemplates(S.templates);showToast('Template deleted');renderAll();}
+
+// ════════════════════════════════════════════════════════════
+//  NKP DEPLOYMENT
+// ════════════════════════════════════════════════════════════
+function setVmRole(role){
+  S.nkp.vmRole=role;
+  document.getElementById('role-registry').classList.toggle('active',role==='registry');
+  document.getElementById('role-bastion').classList.toggle('active',role==='bastion');
+  document.getElementById('scenario-panel').style.display=role==='bastion'?'block':'none';
+  renderNkpParams();
+}
+
+function setScenario(sc){
+  S.nkp.scenario=sc;
+  ['fresh_install','redeploy','push_only'].forEach(s=>{
+    document.getElementById('sc-'+{fresh_install:'fresh',redeploy:'redeploy',push_only:'push'}[s])
+      .classList.toggle('active',s===sc);
+  });
+  renderNkpParams();
+}
+
+function renderNkpParams(){
+  const role=S.nkp.vmRole, sc=S.nkp.scenario, p=S.nkp.params;
+  const body=document.getElementById('nkp-params-body');
+  if(!body) return;
+
+  let html='';
+
+  if(role==='registry'){
+    html+=nkpSection('🏛️ Harbor Registry Configuration',[
+      nkpInput('harborHostname','Harbor Hostname','reg.mydomain.com',true,'e.g. reg.company.com'),
+      nkpInput('harborVersion','Harbor Version','2.11.1',false,'default: 2.11.1'),
+      nkpInput('harborUrl','Harbor Download URL','',false,'Leave empty to use default GitHub URL'),
+    ]);
+    html+=nkpSection('🔐 SSL Certificate',[
+      nkpInput('country','Country Code','ID',false,'2-letter code e.g. ID'),
+      nkpInput('state','State / Province','Jakarta',false,''),
+      nkpInput('city','City','Jakarta',false,''),
+      nkpInput('organization','Organization','',true,'Company name'),
+      nkpInput('orgUnit','Org Unit','IT',false,'Department'),
+    ]);
+  }
+
+  if(role==='bastion' && (sc==='fresh_install'||sc==='redeploy')){
+    html+=nkpSection('🛡️ Bastion VM Setup',[
+      nkpInput('nkpVersion','NKP Version','',true,'e.g. 2.11.0'),
+      nkpInput('nkpCliUrl','NKP CLI Download URL','',true,'From Nutanix Support Portal'),
+      nkpInput('nkpBundleUrl','NKP Air-Gapped Bundle URL','',true,'From Nutanix Support Portal'),
+    ]);
+    html+=`<div class="form-subsection">
+      <div class="form-subsection-title">🔒 CA Trust (optional)</div>
+      <div class="nkp-checkbox-row">
+        <input type="checkbox" id="nkp-ca-trust" ${p.addCaTrust?'checked':''} onchange="onCaTrustChange()"/>
+        <label for="nkp-ca-trust">Add CA trust from remote server (Registry VM)</label>
+      </div>
+      <div id="ca-trust-fields" style="display:${p.addCaTrust?'grid':'none'};grid-template-columns:1fr 1fr;gap:12px;margin-top:10px">
+        ${nkpInput('remoteHost','Remote Server','admin@192.168.1.10',false,'user@ip of Registry VM')}
+        ${nkpInput('caTrustPath','CA Cert Path on Remote','/tmp/ca.crt',false,'Path to ca.crt on Registry VM')}
+      </div>
+    </div>`;
+  }
+
+  if(role==='bastion' && (sc==='fresh_install'||sc==='push_only')){
+    html+=nkpSection('📦 Push Images to Registry',[
+      nkpInput('nkpVersion','NKP Version','',true,sc==='push_only'?'e.g. 2.11.0':'Same as above'),
+      nkpInput('registryUrl','Registry URL','',true,'e.g. https://reg.company.com'),
+      nkpInput('registryUser','Registry Username','admin',true,''),
+      nkpInputPassword('registryPassword','Registry Password',''),
+    ]);
+  }
+
+  body.innerHTML=html||'<div style="color:var(--muted);font-size:13px">Select a VM Role to see parameters.</div>';
+
+  // bind inputs
+  body.querySelectorAll('.nkp-input').forEach(el=>{
+    const key=el.dataset.key;
+    if(!key) return;
+    el.value=p[key]||'';
+    el.oninput=()=>{
+      S.nkp.params[key]=el.value;
+      el.classList.toggle('filled',!!el.value.trim());
+    };
+  });
+}
+
+function nkpSection(title, fields){
+  return `<div class="form-subsection" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:6px">
+    <div class="form-subsection-title">${title}</div>
+    <div class="nkp-form-grid">${fields.join('')}</div>
+  </div>`;
+}
+
+function nkpInput(key,label,placeholder,required,hint){
+  const p=S.nkp.params;
+  return `<div class="nkp-field">
+    <label class="nkp-label">${label}${required?'<span class="nkp-req">*</span>':''}</label>
+    <input type="text" class="nkp-input ${p[key]?'filled':''}" data-key="${key}" placeholder="${esc(placeholder||'')}" value="${esc(p[key]||'')}"/>
+    ${hint?`<div class="nkp-hint">${hint}</div>`:''}
+  </div>`;
+}
+
+function nkpInputPassword(key,label,placeholder){
+  const p=S.nkp.params;
+  return `<div class="nkp-field">
+    <label class="nkp-label">${label}<span class="nkp-req">*</span></label>
+    <input type="password" class="nkp-input ${p[key]?'filled':''}" data-key="${key}" placeholder="${esc(placeholder||'')}" autocomplete="new-password"/>
+  </div>`;
+}
+
+function onCaTrustChange(){
+  const checked=document.getElementById('nkp-ca-trust').checked;
+  S.nkp.params.addCaTrust=checked;
+  document.getElementById('ca-trust-fields').style.display=checked?'grid':'none';
+}
+
+function clearNkpParams(){
+  Object.keys(S.nkp.params).forEach(k=>{
+    if(typeof S.nkp.params[k]==='string') S.nkp.params[k]='';
+    else if(typeof S.nkp.params[k]==='boolean') S.nkp.params[k]=false;
+  });
+  renderNkpParams();
+}
+
+function renderNkpConnSidebar(){
+  const list=document.getElementById('nkp-conn-sidebar-list');
+  if(!list) return;
+  list.innerHTML=S.connections.length===0
+    ?'<div style="padding:12px 16px;font-size:12px;color:var(--muted)">No connections yet. Go to 🔌 Connect tab.</div>'
+    :S.connections.map(c=>`<div class="conn-card ${S.nkp.selectedConnId===c.id?'selected':''}" onclick="selectNkpConn('${c.id}')">
+        <div class="conn-card-name">${esc(c.name)}</div>
+        <div class="conn-card-meta">${esc(connMeta(c))}</div>
+        <span class="conn-card-type ${c.type==='jump'?'type-jump':'type-direct'}">${c.type==='jump'?'Via Jump':'Direct'}</span>
+      </div>`).join('');
+}
+
+function renderNkpConnSelect(){
+  const sel=document.getElementById('nkp-conn-select');
+  if(!sel) return;
+  sel.innerHTML='<option value="">-- Select connection --</option>'+
+    S.connections.map(c=>`<option value="${c.id}" ${S.nkp.selectedConnId===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+}
+
+function selectNkpConn(id){
+  S.nkp.selectedConnId=id;
+  renderNkpConnSidebar();
+  const sel=document.getElementById('nkp-conn-select');
+  if(sel) sel.value=id;
+  setConnStatus('idle');
+}
+
+function onNkpConnChange(){
+  S.nkp.selectedConnId=document.getElementById('nkp-conn-select').value||null;
+  renderNkpConnSidebar();
+  setConnStatus('idle');
+}
+
+function setConnStatus(state, msg){
+  const dot=document.getElementById('conn-dot');
+  const txt=document.getElementById('conn-status-text');
+  if(!dot||!txt) return;
+  dot.className='conn-dot';
+  const states={idle:{cls:'',text:'Not connected'},connecting:{cls:'connecting',text:'Connecting…'},connected:{cls:'connected',text:msg||'Connected'},error:{cls:'error',text:msg||'Connection failed'}};
+  const s=states[state]||states.idle;
+  if(s.cls) dot.classList.add(s.cls);
+  txt.textContent=s.text;
+}
+
+async function testConnection(){
+  if(!S.nkp.selectedConnId){showToast('Select a connection first','error');return;}
+  const conn=S.connections.find(c=>c.id===S.nkp.selectedConnId);
+  if(!conn){showToast('Connection not found','error');return;}
+  setConnStatus('connecting');
+  document.getElementById('btn-test-conn').disabled=true;
+  const r=await window.electronAPI.sshConnect(conn);
+  document.getElementById('btn-test-conn').disabled=false;
+  if(r.success){
+    const hostInfo=await window.electronAPI.sshExecute(r.sessionId,'hostname && uname -r');
+    await window.electronAPI.sshDisconnect(r.sessionId);
+    setConnStatus('connected','Connected ✓');
+    showToast('Connection successful!');
+  } else {
+    setConnStatus('error', r.error||'Failed');
+    showToast(r.error||'Connection failed','error');
+  }
+}
+
+// ── Script modification ──────────────────────────────────────────────────────
+function makeNonInteractive(content, vars){
+  let c=content;
+  // Replace: read -p "..." VAR or read -sp "..." VAR
+  for(const [key,val] of Object.entries(vars)){
+    if(val===null||val===undefined) continue;
+    const escaped=String(val).replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\$/g,'\\$').replace(/`/g,'\\`');
+    const re=new RegExp(`read\\s+-[a-zA-Z]+\\s+"[^"]+"\\s+${key}\\b`,'gm');
+    c=c.replace(re,`${key}="${escaped}"`);
+  }
+  // Auto-confirm all y/n prompts
+  c=c.replace(/read\s+-[a-zA-Z]+\s+"[^"]+"\s+CONFIRM\b/gm,'CONFIRM="y"');
+  c=c.replace(/read\s+-[a-zA-Z]+\s+"[^"]+"\s+DOCKER_GROUP_CONFIRM\b/gm,'DOCKER_GROUP_CONFIRM="y"');
+  return c;
+}
+
+// ── Deployment execution ─────────────────────────────────────────────────────
+async function startDeployment(){
+  if(!S.nkp.selectedConnId){showToast('Select a connection first','error');return;}
+  const conn=S.connections.find(c=>c.id===S.nkp.selectedConnId);
+  if(!conn){showToast('Connection not found','error');return;}
+  const p=S.nkp.params;
+
+  // Validate required params
+  const missing=[];
+  if(S.nkp.vmRole==='registry'){
+    if(!p.harborHostname) missing.push('Harbor Hostname');
+    if(!p.organization) missing.push('Organization');
+  }
+  if(S.nkp.vmRole==='bastion'){
+    const sc=S.nkp.scenario;
+    if(sc!=='push_only'){
+      if(!p.nkpVersion)   missing.push('NKP Version');
+      if(!p.nkpCliUrl)    missing.push('NKP CLI URL');
+      if(!p.nkpBundleUrl) missing.push('NKP Bundle URL');
+    }
+    if(sc!=='redeploy'){
+      if(!p.registryUrl)  missing.push('Registry URL');
+      if(!p.registryUser) missing.push('Registry Username');
+      if(!p.registryPassword) missing.push('Registry Password');
+      if(sc==='push_only' && !p.nkpVersion) missing.push('NKP Version');
+    }
+  }
+  if(missing.length){showToast('Missing: '+missing.join(', '),'error');return;}
+
+  // Show log panel
+  document.getElementById('log-panel').style.display='block';
+  clearLog();
+  S.nkp.isExecuting=true;
+  S.nkp.stopRequested=false;
+  document.getElementById('btn-deploy').disabled=true;
+  document.getElementById('btn-stop-deploy').style.display='inline-flex';
+  document.getElementById('deploy-status-text').textContent='Connecting…';
+
+  appendLog('Connecting to '+conn.name+'…', 'info');
+
+  // Connect
+  const cr=await window.electronAPI.sshConnect(conn);
+  if(!cr.success){
+    appendLog('❌ Connection failed: '+cr.error,'error');
+    deployDone(false);
+    return;
+  }
+  S.nkp.sessionId=cr.sessionId;
+  appendLog('✓ Connected\n','success');
+  setConnStatus('connected');
+
+  // Create remote dir
+  document.getElementById('deploy-status-text').textContent='Preparing remote directory…';
+  const mkdirR=await window.electronAPI.sshExecute(S.nkp.sessionId,
+    `mkdir -p ${S.settings.remoteScriptsPath} && echo "READY"`);
+  if(!mkdirR.success){appendLog('❌ Failed to create remote directory','error');deployDone(false);return;}
+
+  // Determine which scripts to run
+  const steps=getDeploymentSteps();
+
+  // Run each step
+  for(const step of steps){
+    if(S.nkp.stopRequested){appendLog('\n⏹ Deployment stopped by user','warn');deployDone(false);return;}
+    appendLog(`\n${'='.repeat(50)}\n▶ ${step.label}\n${'='.repeat(50)}\n`,'cmd');
+    document.getElementById('deploy-status-text').textContent=step.label+'…';
+
+    // Read script from local path
+    const scriptPath=S.settings.scriptsPath+'/'+step.file;
+    const rf=await window.electronAPI.readFile(scriptPath);
+    if(!rf.success){
+      appendLog(`❌ Cannot read script: ${scriptPath}\n   ${rf.error}\n   Make sure scripts are in the configured Scripts Directory.`,'error');
+      deployDone(false);return;
+    }
+
+    // Modify script (make non-interactive)
+    const modified=makeNonInteractive(rf.content,step.vars);
+    const remotePath=S.settings.remoteScriptsPath+'/'+step.file;
+
+    // Upload
+    appendLog(`📤 Uploading ${step.file}…`,'info');
+    const up=await window.electronAPI.sftpUploadContent(S.nkp.sessionId, modified, remotePath);
+    if(!up.success){appendLog('❌ Upload failed: '+up.error,'error');deployDone(false);return;}
+    appendLog('✓ Uploaded\n','success');
+
+    // Execute
+    const cmd=(step.cdFirst
+      ? `cd ~/nkp-v${p.nkpVersion} 2>/dev/null || true; `
+      : '')+`bash ${remotePath}`;
+
+    const er=await window.electronAPI.sshExecute(S.nkp.sessionId, cmd);
+    if(!er.success||er.exitCode!==0){
+      appendLog(`\n❌ Script exited with code ${er.exitCode||'unknown'}`,'error');
+      deployDone(false);return;
+    }
+    appendLog(`\n✓ ${step.label} completed (exit 0)\n`,'success');
+  }
+
+  appendLog('\n🎉 Deployment completed successfully!','success');
+  deployDone(true);
+}
+
+function getDeploymentSteps(){
+  const p=S.nkp.params, role=S.nkp.vmRole, sc=S.nkp.scenario;
+  const steps=[];
+  if(role==='registry'){
+    steps.push({
+      file:'harbor_setup.sh', label:'Setup Harbor Registry',
+      cdFirst:false,
+      vars:{
+        HARBOR_HOSTNAME:p.harborHostname,COUNTRY:p.country,STATE:p.state,
+        CITY:p.city,ORGANIZATION:p.organization,ORG_UNIT:p.orgUnit,
+        HARBOR_VERSION:p.harborVersion,HARBOR_URL:p.harborUrl,
+      }
+    });
+  }
+  if(role==='bastion'){
+    if(sc==='fresh_install'||sc==='redeploy'){
+      steps.push({
+        file:'bastion_setup.sh', label:'Setup Bastion VM',
+        cdFirst:false,
+        vars:{
+          NKP_VERSION:p.nkpVersion,NKP_CLI_URL:p.nkpCliUrl,
+          ADD_CA_TRUST:p.addCaTrust?'y':'n',
+          REMOTE_HOST:p.remoteHost||'',CA_TRUST_PATH:p.caTrustPath||'',
+          NKP_BUNDLE_URL:p.nkpBundleUrl,
+        }
+      });
+    }
+    if(sc==='fresh_install'||sc==='push_only'){
+      steps.push({
+        file:'push_bundle.sh', label:'Push NKP Images to Registry',
+        cdFirst:true,
+        vars:{
+          NKP_VERSION:p.nkpVersion,REGISTRY_URL:p.registryUrl,
+          REGISTRY_USER:p.registryUser,REGISTRY_PASSWORD:p.registryPassword,
+          NKP_DIR:`~/nkp-v${p.nkpVersion}`,
+        }
+      });
+    }
+  }
+  return steps;
+}
+
+function stopDeployment(){
+  S.nkp.stopRequested=true;
+  appendLog('\n⏹ Stop requested…','warn');
+}
+
+async function deployDone(success){
+  S.nkp.isExecuting=false;
+  document.getElementById('btn-deploy').disabled=false;
+  document.getElementById('btn-stop-deploy').style.display='none';
+  document.getElementById('deploy-status-text').textContent=success?'✓ Done':'✗ Failed';
+  if(S.nkp.sessionId){
+    await window.electronAPI.sshDisconnect(S.nkp.sessionId);
+    S.nkp.sessionId=null;
+    setConnStatus('idle');
+  }
+}
+
+// ── Log helpers ──────────────────────────────────────────────────────────────
+function onSshOutput({sessionId, data, type}){
+  if(sessionId && sessionId === S.nkp.sessionId){
+    appendRaw(data);
+  } else if(sessionId && sessionId === S.cmdSsh.sessionId){
+    appendCmdTermOutput(data);
+  } else if(!sessionId){
+    // fallback: route to whichever is active
+    if(S.nkp.sessionId) appendRaw(data);
+    else appendCmdTermOutput(data);
+  }
+}
+
+function appendLog(text, cls){
+  const el=document.getElementById('log-output');
+  if(!el) return;
+  const span=document.createElement('span');
+  span.className='log-'+cls;
+  span.textContent=text+'\n';
+  el.appendChild(span);
+  el.scrollTop=el.scrollHeight;
+}
+
+function appendRaw(raw){
+  const el=document.getElementById('log-output');
+  if(!el) return;
+  const div=document.createElement('div');
+  div.innerHTML=ansiToHtml(raw);
+  el.appendChild(div);
+  el.scrollTop=el.scrollHeight;
+}
+
+function clearLog(){
+  const el=document.getElementById('log-output');
+  if(el) el.innerHTML='';
+}
+
+async function copyLog(){
+  const el=document.getElementById('log-output');
+  if(!el) return;
+  await window.electronAPI.copyToClipboard(el.innerText);
+  showToast('Log copied!');
+}
+
+function ansiToHtml(raw){
+  const e=raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return e
+    .replace(/\x1b\[0m/g,'</span>')
+    .replace(/\x1b\[0;31m/g,'<span style="color:#f87171">')
+    .replace(/\x1b\[0;32m/g,'<span style="color:#4ade80">')
+    .replace(/\x1b\[1;33m/g,'<span style="color:#fbbf24;font-weight:600">')
+    .replace(/\x1b\[0;34m/g,'<span style="color:#60a5fa">')
+    .replace(/\x1b\[0;36m/g,'<span style="color:#34d399">')
+    .replace(/\x1b\[0;35m/g,'<span style="color:#c084fc">')
+    .replace(/\x1b\[[0-9;]*m/g,'')
+    .replace(/\r\n?/g,'\n');
+}
+
+// ── Scripts path ─────────────────────────────────────────────────────────────
+async function browseScriptsDir(){
+  const p=await window.electronAPI.selectDirectory();
+  if(p){document.getElementById('scripts-path-input').value=p;S.settings.scriptsPath=p;}
+}
+async function saveScriptsPath(){
+  S.settings.scriptsPath=document.getElementById('scripts-path-input').value.trim();
+  S.settings.remoteScriptsPath=S.settings.remoteScriptsPath||'/tmp/nkp-deploy';
+  await window.electronAPI.saveSettings(S.settings);
+  showToast('Scripts path saved!');
+}
+
+// ════════════════════════════════════════════════════════════
+//  CONNECTIONS MANAGEMENT
+// ════════════════════════════════════════════════════════════
+function connMeta(c){
+  if(c.type==='direct') return `${c.username}@${c.host}:${c.port||22}`;
+  return `Jump: ${c.jump?.host} → ${c.target?.host}`;
+}
+
+function renderConnList(){
+  const body=document.getElementById('conn-list-body');
+  const sbody=document.getElementById('sidebar-conn-list');
+  const html=S.connections.length===0
+    ?'<div class="conn-list-empty">No connections yet. Click + Add.</div>'
+    :S.connections.map(c=>`<div class="conn-list-item ${S.editingConnId===c.id?'active':''}" onclick="editConnection('${c.id}')">
+        <div class="conn-list-item-info">
+          <div class="name">${esc(c.name)}</div>
+          <div class="meta">${esc(connMeta(c))}</div>
+        </div>
+        <div class="conn-actions">
+          <button class="icon-btn del" title="Delete" onclick="event.stopPropagation();confirmDeleteConn('${c.id}')">🗑</button>
+        </div>
+      </div>`).join('');
+  if(body) body.innerHTML=html;
+  // sidebar (simpler version)
+  if(sbody) sbody.innerHTML=S.connections.map(c=>`<div class="conn-card" onclick="selectNkpConn('${c.id}');setNav('nkp')">
+      <div class="conn-card-name">${esc(c.name)}</div>
+      <div class="conn-card-meta">${esc(connMeta(c))}</div>
+      <span class="conn-card-type ${c.type==='jump'?'type-jump':'type-direct'}">${c.type==='jump'?'Via Jump':'Direct'}</span>
+    </div>`).join('');
+}
+
+function setConnType(type){
+  S.connType=type;
+  document.getElementById('type-direct-btn').classList.toggle('active',type==='direct');
+  document.getElementById('type-jump-btn').classList.toggle('active',type==='jump');
+  document.getElementById('cf-direct').style.display=type==='direct'?'block':'none';
+  document.getElementById('cf-jump').style.display=type==='jump'?'block':'none';
+}
+
+function onAuthTypeChange(){
+  const v=document.getElementById('cf-auth').value;
+  document.getElementById('cf-password-group').style.display=v==='password'?'block':'none';
+  document.getElementById('cf-key-group').style.display=v==='key'?'block':'none';
+}
+
+function newConnection(){
+  S.editingConnId=null;
+  S.connType='direct';
+  setConnType('direct');
+  document.getElementById('conn-form-title').textContent='New Connection';
+  document.getElementById('cf-name').value='';
+  document.getElementById('cf-host').value='';
+  document.getElementById('cf-port').value='22';
+  document.getElementById('cf-user').value='';
+  document.getElementById('cf-auth').value='password';
+  document.getElementById('cf-password').value='';
+  document.getElementById('cf-key').value='';
+  document.getElementById('cf-password-group').style.display='block';
+  document.getElementById('cf-key-group').style.display='none';
+  renderConnList();
+}
+
+function editConnection(id){
+  const c=S.connections.find(x=>x.id===id);
+  if(!c) return;
+  S.editingConnId=id;
+  S.connType=c.type||'direct';
+  setConnType(S.connType);
+  document.getElementById('conn-form-title').textContent='Edit Connection';
+  document.getElementById('cf-name').value=c.name||'';
+  if(c.type==='direct'){
+    document.getElementById('cf-host').value=c.host||'';
+    document.getElementById('cf-port').value=c.port||'22';
+    document.getElementById('cf-user').value=c.username||'';
+    document.getElementById('cf-auth').value=c.authType||'password';
+    document.getElementById('cf-password').value=c.password||'';
+    document.getElementById('cf-key').value=c.privateKey||'';
+    onAuthTypeChange();
+  } else {
+    const j=c.jump||{},t=c.target||{};
+    document.getElementById('jf-host').value=j.host||'';
+    document.getElementById('jf-port').value=j.port||'22';
+    document.getElementById('jf-user').value=j.username||'';
+    document.getElementById('jf-password').value=j.password||'';
+    document.getElementById('tf-host').value=t.host||'';
+    document.getElementById('tf-port').value=t.port||'22';
+    document.getElementById('tf-user').value=t.username||'';
+    document.getElementById('tf-password').value=t.password||'';
+  }
+  renderConnList();
+}
+
+async function saveConnection(){
+  const name=document.getElementById('cf-name').value.trim();
+  if(!name){showToast('Enter a connection name','error');return;}
+  let conn={id:S.editingConnId||('conn-'+Date.now()),name,type:S.connType};
+  if(S.connType==='direct'){
+    const host=document.getElementById('cf-host').value.trim();
+    if(!host){showToast('Enter host/IP','error');return;}
+    const user=document.getElementById('cf-user').value.trim();
+    if(!user){showToast('Enter username','error');return;}
+    conn={...conn,host,port:document.getElementById('cf-port').value||'22',username:user,
+      authType:document.getElementById('cf-auth').value,
+      password:document.getElementById('cf-password').value,
+      privateKey:document.getElementById('cf-key').value};
+  } else {
+    const jh=document.getElementById('jf-host').value.trim();
+    const th=document.getElementById('tf-host').value.trim();
+    if(!jh||!th){showToast('Enter both jump and target hosts','error');return;}
+    conn={...conn,
+      jump:{host:jh,port:document.getElementById('jf-port').value||'22',username:document.getElementById('jf-user').value.trim(),password:document.getElementById('jf-password').value},
+      target:{host:th,port:document.getElementById('tf-port').value||'22',username:document.getElementById('tf-user').value.trim(),password:document.getElementById('tf-password').value}};
+  }
+  const i=S.connections.findIndex(x=>x.id===conn.id);
+  if(i>=0) S.connections[i]=conn; else S.connections.push(conn);
+  S.editingConnId=null;
+  await window.electronAPI.saveConnections(S.connections);
+  showToast('Connection saved!');
+  renderConnList();
+  renderNkpConnSidebar();
+  renderNkpConnSelect();
+  renderCmdSshSelect();
+}
+
+function cancelConnEdit(){S.editingConnId=null;renderConnList();}
+
+function confirmDeleteConn(id){
+  const c=S.connections.find(x=>x.id===id);
+  if(!c) return;
+  openModal('Delete Connection',`Delete "${c.name}"?`,async ()=>{
+    S.connections=S.connections.filter(x=>x.id!==id);
+    if(S.nkp.selectedConnId===id) S.nkp.selectedConnId=null;
+    closeModal();
+    await window.electronAPI.saveConnections(S.connections);
+    showToast('Connection deleted');
+    renderConnList();
+    renderNkpConnSidebar();
+    renderNkpConnSelect();
+    renderCmdSshSelect();
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+//  MODAL
+// ════════════════════════════════════════════════════════════
+let _modalConfirmFn=null;
+function openModal(title,body,onConfirm){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').textContent=body;
+  _modalConfirmFn=onConfirm;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('show');_modalConfirmFn=null;}
+
+// ════════════════════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════════════════════
+function showToast(msg,type='success'){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.className=type==='error'?'show error':type==='warn'?'show warn':'show';
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.className='',2300);
+}
+
+// ════════════════════════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════════════════════════
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function fmtLabel(p){return p.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}
+
+// ════════════════════════════════════════════════════════════
+//  CMD GEN — SSH TERMINAL
+// ════════════════════════════════════════════════════════════
+
+// Populate the connection dropdown in the SSH bar
+function renderCmdSshSelect(){
+  const sel=document.getElementById('cmd-ssh-select');
+  if(!sel) return;
+  const prev=sel.value;
+  sel.innerHTML='<option value="">-- Select connection --</option>'+
+    S.connections.map(c=>`<option value="${c.id}"${S.cmdSsh.connId===c.id?' selected':''}>${esc(c.name)}</option>`).join('');
+  // restore if still valid
+  if(prev && S.connections.find(c=>c.id===prev)) sel.value=prev;
+}
+
+function onCmdSshSelectChange(){
+  const sel=document.getElementById('cmd-ssh-select');
+  S.cmdSsh.connId=sel.value||null;
+}
+
+// Update the SSH status indicator in the bar
+function setCmdSshStatus(state, msg){
+  const dot=document.getElementById('cmd-ssh-dot');
+  const txt=document.getElementById('cmd-ssh-status-text');
+  const btnConnect=document.getElementById('btn-cmd-connect');
+  const btnDisconn=document.getElementById('btn-cmd-disconnect');
+  const btnRun=document.getElementById('btn-run-ssh');
+  if(!dot||!txt) return;
+  dot.className='ssh-bar-dot';
+  const map={
+    idle:       {cls:'',          text:'Not connected'},
+    connecting: {cls:'connecting',text:'Connecting…'},
+    connected:  {cls:'connected', text:msg||'Connected'},
+    error:      {cls:'error',     text:msg||'Connection failed'},
+  };
+  const s=map[state]||map.idle;
+  if(s.cls) dot.classList.add(s.cls);
+  txt.textContent=s.text;
+  const isConn=(state==='connected');
+  if(btnConnect)  btnConnect.style.display =isConn?'none':'inline-flex';
+  if(btnDisconn)  btnDisconn.style.display =isConn?'inline-flex':'none';
+  if(btnRun)      btnRun.disabled           =!isConn;
+}
+
+// Establish persistent SSH session for CMD Gen terminal
+async function connectCmdSsh(){
+  if(!S.cmdSsh.connId){showToast('Select a connection first','error');return;}
+  const conn=S.connections.find(c=>c.id===S.cmdSsh.connId);
+  if(!conn){showToast('Connection not found','error');return;}
+
+  setCmdSshStatus('connecting');
+  const r=await window.electronAPI.sshConnect(conn);
+  if(!r.success){
+    setCmdSshStatus('error',r.error||'Failed');
+    showToast(r.error||'Connection failed','error');
+    return;
+  }
+  S.cmdSsh.sessionId=r.sessionId;
+  S.cmdSsh.history=[];
+  S.cmdSsh.histIdx=-1;
+
+  // Set prompt label to user@host
+  const hostLabel=conn.type==='jump'
+    ? (conn.target?.username||'user')+'@'+(conn.target?.host||'?')
+    : (conn.username||'user')+'@'+(conn.host||'?');
+  const pl=document.getElementById('cmd-term-prompt-label');
+  if(pl) pl.textContent=hostLabel+'$ ';
+  const hl=document.getElementById('cmd-term-host-label');
+  if(hl) hl.textContent=hostLabel;
+
+  // Show terminal
+  S.cmdSsh.termVisible=true;
+  const termPanel=document.getElementById('cmd-terminal-panel');
+  if(termPanel) termPanel.style.display='flex';
+
+  setCmdSshStatus('connected',hostLabel);
+  appendCmdTermOutput('\x1b[0;32m[Connected to '+hostLabel+']\x1b[0m\n');
+  document.getElementById('cmd-term-input')?.focus();
+}
+
+// Disconnect CMD Gen SSH session
+async function disconnectCmdSsh(){
+  if(S.cmdSsh.sessionId){
+    await window.electronAPI.sshDisconnect(S.cmdSsh.sessionId);
+    S.cmdSsh.sessionId=null;
+  }
+  setCmdSshStatus('idle');
+  appendCmdTermOutput('\x1b[0;34m[Disconnected]\x1b[0m\n');
+}
+
+// Execute the currently generated command via SSH
+async function runTemplateViaSsh(){
+  if(!S.cmdSsh.sessionId){showToast('Not connected','error');return;}
+  const tpl=S.templates.find(x=>x.id===S.selectedTplId);
+  if(!tpl){showToast('No template selected','error');return;}
+  const cmd=getGeneratedCommand(tpl);
+  if(!cmd){showToast('Generate a command first','error');return;}
+  await _execCmdTerm(cmd);
+}
+
+// Send a manually typed command
+async function sendManualCmd(){
+  const inp=document.getElementById('cmd-term-input');
+  if(!inp) return;
+  const cmd=inp.value.trim();
+  if(!cmd) return;
+  if(!S.cmdSsh.sessionId){showToast('Not connected — use ⚡ Connect first','warn');return;}
+  inp.value='';
+  await _execCmdTerm(cmd);
+}
+
+// Core: echo command, run it, stream output
+async function _execCmdTerm(cmd){
+  if(S.cmdSsh.isRunning){showToast('A command is already running','warn');return;}
+
+  // Push to history (avoid duplicate consecutive)
+  if(!S.cmdSsh.history.length||S.cmdSsh.history[S.cmdSsh.history.length-1]!==cmd){
+    S.cmdSsh.history.push(cmd);
+    if(S.cmdSsh.history.length>200) S.cmdSsh.history.shift();
+  }
+  S.cmdSsh.histIdx=-1;
+
+  // Echo the command
+  const pl=document.getElementById('cmd-term-prompt-label');
+  const promptText=(pl?pl.textContent.trimEnd():' $')+' ';
+  appendCmdTermRaw(`<span class="term-prompt-echo">${esc(promptText)}</span><span class="term-cmd-echo">${esc(cmd)}</span>\n`);
+
+  S.cmdSsh.isRunning=true;
+  const sendBtn=document.getElementById('cmd-term-send-btn');
+  if(sendBtn) sendBtn.disabled=true;
+
+  const result=await window.electronAPI.sshExecute(S.cmdSsh.sessionId, cmd);
+
+  S.cmdSsh.isRunning=false;
+  if(sendBtn) sendBtn.disabled=false;
+  document.getElementById('cmd-term-input')?.focus();
+
+  if(!result.success){
+    appendCmdTermOutput('\x1b[0;31m[Error: '+result.error+']\x1b[0m\n');
+  } else if(result.exitCode!==0){
+    appendCmdTermOutput(`\x1b[1;33m[Exit code: ${result.exitCode}]\x1b[0m\n`);
+  }
+}
+
+// Append ANSI-formatted output to the CMD terminal
+function appendCmdTermOutput(raw){
+  const el=document.getElementById('cmd-term-output');
+  if(!el) return;
+  const div=document.createElement('div');
+  div.innerHTML=ansiToHtml(raw);
+  el.appendChild(div);
+  el.scrollTop=el.scrollHeight;
+}
+
+// Append pre-built HTML directly (for prompt echo)
+function appendCmdTermRaw(html){
+  const el=document.getElementById('cmd-term-output');
+  if(!el) return;
+  const div=document.createElement('div');
+  div.innerHTML=html;
+  el.appendChild(div);
+  el.scrollTop=el.scrollHeight;
+}
+
+// Clear the CMD terminal output
+function clearCmdTerm(){
+  const el=document.getElementById('cmd-term-output');
+  if(el) el.innerHTML='';
+}
+
+// Copy terminal log to clipboard
+async function copyCmdTermLog(){
+  const el=document.getElementById('cmd-term-output');
+  if(!el) return;
+  await window.electronAPI.copyToClipboard(el.innerText);
+  showToast('Terminal log copied!');
+}
+
+// Toggle terminal panel visibility
+function toggleCmdTerminal(){
+  S.cmdSsh.termVisible=!S.cmdSsh.termVisible;
+  const termPanel=document.getElementById('cmd-terminal-panel');
+  const btn=document.getElementById('btn-toggle-term');
+  if(termPanel){
+    const show=S.cmdSsh.termVisible && !!S.cmdSsh.sessionId;
+    termPanel.style.display=show?'flex':'none';
+  }
+  if(btn) btn.textContent=S.cmdSsh.termVisible?'▼ Terminal':'▲ Terminal';
+}
+
+// ════════════════════════════════════════════════════════════
+//  EVENT BINDINGS
+// ════════════════════════════════════════════════════════════
+function bindEvents(){
+  document.getElementById('btn-new-template').addEventListener('click',()=>{
+    S.editingTplId=null;S.selectedTplId=null;renderTemplateList();showEditScreen(null);
+  });
+  document.getElementById('search-input').addEventListener('input',()=>{renderCategories();renderTemplateList();});
+  document.getElementById('modal-cancel').addEventListener('click',closeModal);
+  document.getElementById('modal-confirm').addEventListener('click',()=>{if(_modalConfirmFn)_modalConfirmFn();});
+  document.getElementById('edit-template').addEventListener('input',renderEditPreview);
+
+  // ── CMD Terminal keyboard: Enter to send, ↑↓ for history ──
+  const termInput=document.getElementById('cmd-term-input');
+  if(termInput){
+    termInput.addEventListener('keydown',(e)=>{
+      if(e.key==='Enter'){
+        e.preventDefault();
+        sendManualCmd();
+        return;
+      }
+      const hist=S.cmdSsh.history;
+      if(e.key==='ArrowUp'){
+        e.preventDefault();
+        if(!hist.length) return;
+        if(S.cmdSsh.histIdx===-1) S.cmdSsh.histIdx=hist.length-1;
+        else if(S.cmdSsh.histIdx>0) S.cmdSsh.histIdx--;
+        termInput.value=hist[S.cmdSsh.histIdx]||'';
+        // move cursor to end
+        setTimeout(()=>termInput.setSelectionRange(termInput.value.length,termInput.value.length),0);
+        return;
+      }
+      if(e.key==='ArrowDown'){
+        e.preventDefault();
+        if(S.cmdSsh.histIdx===-1) return;
+        S.cmdSsh.histIdx++;
+        if(S.cmdSsh.histIdx>=hist.length){S.cmdSsh.histIdx=-1;termInput.value='';return;}
+        termInput.value=hist[S.cmdSsh.histIdx]||'';
+        setTimeout(()=>termInput.setSelectionRange(termInput.value.length,termInput.value.length),0);
+        return;
+      }
+    });
+  }
+
+  // ── Terminal resize handle (drag to resize height) ────────
+  const resizeHandle=document.getElementById('term-resize-handle');
+  const termPanel=document.getElementById('cmd-terminal-panel');
+  if(resizeHandle && termPanel){
+    let startY=0, startH=0, dragging=false;
+    resizeHandle.addEventListener('mousedown',(e)=>{
+      dragging=true;
+      startY=e.clientY;
+      startH=termPanel.offsetHeight;
+      document.body.style.cursor='ns-resize';
+      document.body.style.userSelect='none';
+      e.preventDefault();
+    });
+    document.addEventListener('mousemove',(e)=>{
+      if(!dragging) return;
+      const delta=startY-e.clientY; // drag up = increase height
+      const newH=Math.min(600,Math.max(120,startH+delta));
+      termPanel.style.height=newH+'px';
+    });
+    document.addEventListener('mouseup',()=>{
+      if(!dragging) return;
+      dragging=false;
+      document.body.style.cursor='';
+      document.body.style.userSelect='';
+    });
+  }
+}
+</script>
+</body>
+</html>
