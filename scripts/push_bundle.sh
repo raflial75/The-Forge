@@ -182,7 +182,7 @@ fi
 print_header "TASK 1: Tagging and Pushing NKP Images"
 
 # Load image using docker
-docker load -i konvoy-bootstrap-image-v${NKP_VERSION}.
+docker load -i konvoy-bootstrap-image-v${NKP_VERSION}
 
 # Tag konvoy-bootstrap image
 print_info "Tagging konvoy-bootstrap image..."
